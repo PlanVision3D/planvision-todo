@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlanVision3D · Aufgaben</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗂️</text></svg>">
+<style>
+:root{
+  --orange:#E95325;
+  --orange-dark:#c9401a;
+  --orange-soft:#fdeee8;
+  --grey:#878787;
+  --light:#BBBFBF;
+  --lighter:#e4e6e6;
+  --bg:#f5f6f6;
+  --white:#FFFFFF;
+  --dark:#1D1D1B;
+  --dark2:#2a2a28;
+  --green:#3d9a50;
+  --green-soft:#e6f4e9;
+  --red:#d63b2f;
+  --red-soft:#fbe9e7;
+  --yellow:#e0a800;
+  --blue:#3572b0;
+  --shadow:0 1px 3px rgba(29,29,27,.08),0 4px 14px rgba(29,29,27,.06);
+  --shadow-lg:0 8px 30px rgba(29,29,27,.18);
+  --radius:12px;
+  --sidebar-w:232px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  background:var(--bg);color:var(--dark);
+  font-size:14.5px;line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px}
+a{color:var(--orange)}
+::placeholder{color:#a8abab}
+
+/* ---------- Layout ---------- */
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:var(--sidebar-w);background:var(--dark);color:#fff;
+  display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;z-index:60;
+  transition:transform .2s ease;
+}
+.main{flex:1;margin-left:var(--sidebar-w);display:flex;flex-direction:column;min-width:0}
+.brand{display:flex;align-items:center;gap:10px;padding:20px 18px 16px;border-bottom:1px solid #34342f}
+.brand-logo{width:34px;height:34px;flex:none;display:grid;place-items:center;background:var(--orange);border-radius:9px;font-weight:800;font-size:15px;color:#fff}
+.brand-name{font-weight:800;font-size:15px;letter-spacing:.4px;line-height:1.15}
+.brand-name small{display:block;font-weight:500;font-size:10px;color:var(--light);letter-spacing:1.6px;text-transform:uppercase}
+.nav{padding:14px 10px;display:flex;flex-direction:column;gap:2px;flex:1;overflow:auto}
+.nav-item{
+  display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:9px;
+  color:#d8d9d9;background:none;border:none;font-size:14px;text-align:left;width:100%;
+}
+.nav-item svg{width:18px;height:18px;flex:none;opacity:.85}
+.nav-item:hover{background:var(--dark2);color:#fff}
+.nav-item.active{background:var(--orange);color:#fff;font-weight:600}
+.nav-item .count{margin-left:auto;background:rgba(255,255,255,.14);border-radius:99px;font-size:11px;padding:1px 8px}
+.nav-item.active .count{background:rgba(255,255,255,.25)}
+.nav-sep{margin:10px 12px 6px;font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:#84867f}
+.sidebar-foot{padding:14px 18px;border-top:1px solid #34342f;font-size:11px;color:#84867f}
+
+/* Topbar */
+.topbar{
+  position:sticky;top:0;z-index:50;background:var(--white);border-bottom:1px solid var(--lighter);
+  display:flex;align-items:center;gap:12px;padding:10px 22px;min-height:60px;
+}
+.burger{display:none;background:none;border:none;padding:6px}
+.burger svg{width:22px;height:22px}
+.searchwrap{flex:1;max-width:430px;position:relative}
+.searchwrap svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--grey)}
+#globalSearch{
+  width:100%;padding:9px 12px 9px 34px;border:1.5px solid var(--lighter);border-radius:9px;background:var(--bg);
+}
+#globalSearch:focus{outline:none;border-color:var(--orange);background:#fff}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.userselect{display:flex;align-items:center;gap:8px;background:var(--bg);border:1.5px solid var(--lighter);border-radius:99px;padding:4px 12px 4px 4px}
+.userselect .avatar{width:26px;height:26px;font-size:11px}
+.userselect select{border:none;background:none;font-weight:600;max-width:130px}
+.userselect select:focus{outline:none}
+.iconbtn{position:relative;background:var(--white);border:1.5px solid var(--lighter);width:38px;height:38px;border-radius:10px;display:grid;place-items:center}
+.iconbtn:hover{border-color:var(--light)}
+.iconbtn svg{width:18px;height:18px;color:var(--dark)}
+.iconbtn .dot{position:absolute;top:-4px;right:-4px;background:var(--orange);color:#fff;font-size:10px;font-weight:700;min-width:17px;height:17px;border-radius:99px;display:grid;place-items:center;padding:0 4px}
+
+/* Content */
+.content{padding:22px;flex:1;min-width:0}
+.view-head{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.view-title{font-size:22px;font-weight:800;letter-spacing:-.2px}
+.view-sub{color:var(--grey);font-size:13px;width:100%;margin-top:-6px}
+.view-head .spacer{flex:1}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;gap:7px;border:none;border-radius:9px;
+  padding:9px 15px;font-size:13.5px;font-weight:600;background:var(--lighter);color:var(--dark);
+  white-space:nowrap;
+}
+.btn svg{width:15px;height:15px}
+.btn:hover{filter:brightness(.96)}
+.btn-primary{background:var(--orange);color:#fff}
+.btn-primary:hover{background:var(--orange-dark);filter:none}
+.btn-dark{background:var(--dark);color:#fff}
+.btn-ghost{background:transparent;border:1.5px solid var(--light)}
+.btn-danger{background:var(--red-soft);color:var(--red)}
+.btn-sm{padding:6px 11px;font-size:12.5px;border-radius:8px}
+
+/* Stat tiles */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--white);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);border-left:4px solid var(--light);cursor:pointer}
+.stat b{display:block;font-size:26px;letter-spacing:-.5px}
+.stat span{color:var(--grey);font-size:12.5px}
+.stat.s-orange{border-left-color:var(--orange)}
+.stat.s-red{border-left-color:var(--red)}
+.stat.s-green{border-left-color:var(--green)}
+.stat.s-dark{border-left-color:var(--dark)}
+
+/* Cards / customers */
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.ccard{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;cursor:pointer;position:relative;border-top:4px solid var(--light);transition:transform .12s ease, box-shadow .12s ease}
+.ccard:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.ccard h3{font-size:15.5px;margin:2px 0 1px}
+.ccard .sub{color:var(--grey);font-size:12.5px;margin-bottom:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ccard-top{display:flex;align-items:center;gap:10px}
+.ccard-metrics{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ccard .sub svg,.linkrow>svg{width:13px;height:13px;vertical-align:-2px;flex:none}
+.ccard-new{display:grid;place-items:center;border:2px dashed var(--light);border-radius:var(--radius);color:var(--grey);min-height:120px;cursor:pointer;background:none;font-size:14px;font-weight:600}
+.ccard-new:hover{border-color:var(--orange);color:var(--orange)}
+.avatar{width:36px;height:36px;border-radius:99px;display:inline-grid;place-items:center;background:var(--dark);color:#fff;font-weight:700;font-size:13px;flex:none;text-transform:uppercase}
+.kebab{position:absolute;top:10px;right:8px;background:none;border:none;padding:5px;border-radius:7px;color:var(--grey)}
+.kebab:hover{background:var(--bg);color:var(--dark)}
+.kebab svg{width:17px;height:17px}
+
+/* badges & chips */
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;border-radius:99px;padding:2.5px 9px;background:var(--bg);color:var(--grey)}
+.badge svg{width:11px;height:11px}
+.b-open{background:#eef1f1;color:#5c6060}
+.b-prog{background:#fff3cd;color:#8a6d00}
+.b-done{background:var(--green-soft);color:var(--green)}
+.b-overdue{background:var(--red-soft);color:var(--red)}
+.b-today{background:var(--orange-soft);color:var(--orange)}
+.b-prio-hoch{background:var(--red-soft);color:var(--red)}
+.b-prio-mittel{background:#fff3cd;color:#8a6d00}
+.b-prio-niedrig{background:#e8f0f8;color:var(--blue)}
+.b-orange{background:var(--orange-soft);color:var(--orange)}
+.b-label{background:#eceeee;color:#4c4f4f}
+.b-approved{background:var(--green-soft);color:var(--green)}
+
+/* Filter bar */
+.filterbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--white);border:1px solid var(--lighter);border-radius:var(--radius);padding:10px 12px;margin-bottom:16px}
+.filterbar select,.filterbar input{padding:7px 10px;border:1.5px solid var(--lighter);border-radius:8px;background:var(--bg);font-size:12.5px;max-width:170px}
+.filterbar select:focus,.filterbar input:focus{outline:none;border-color:var(--orange)}
+.filterbar label.chk{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--grey);font-weight:600}
+.seg{display:inline-flex;background:var(--bg);border:1.5px solid var(--lighter);border-radius:9px;padding:3px;gap:2px}
+.seg button{border:none;background:none;padding:6px 13px;border-radius:7px;font-size:12.5px;font-weight:600;color:var(--grey)}
+.seg button.active{background:var(--dark);color:#fff}
+
+/* Kanban */
+.kanban{display:grid;grid-template-columns:repeat(3,minmax(270px,1fr));gap:14px;align-items:start}
+.kcol{background:#ededee;border-radius:var(--radius);padding:10px;min-height:220px}
+.kcol.dragover{outline:2px dashed var(--orange);outline-offset:-4px;background:var(--orange-soft)}
+.kcol-head{display:flex;align-items:center;gap:8px;padding:4px 6px 10px;font-weight:700;font-size:13.5px}
+.kcol-head .cnt{background:var(--white);border-radius:99px;font-size:11.5px;padding:1px 8px;color:var(--grey)}
+.kcol-head .dot-st{width:9px;height:9px;border-radius:99px}
+.kcol-body{display:flex;flex-direction:column;gap:9px;min-height:80px}
+.tcard{background:var(--white);border-radius:10px;box-shadow:var(--shadow);padding:11px 12px;cursor:pointer;border-left:4px solid transparent;position:relative}
+.tcard:hover{box-shadow:var(--shadow-lg)}
+.tcard.dragging{opacity:.45}
+.tcard h4{font-size:13.5px;margin:3px 24px 4px 0;line-height:1.3}
+.tcard .desc{color:var(--grey);font-size:12px;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tcard-badges{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:2px}
+.tcard-foot{display:flex;align-items:center;gap:7px;margin-top:8px;flex-wrap:wrap}
+.tcard-foot .avatar{width:24px;height:24px;font-size:10px}
+.tcard-foot .meta{color:var(--grey);font-size:11.5px;display:inline-flex;align-items:center;gap:4px}
+.tcard-foot .meta svg{width:12px;height:12px}
+.tcard .donechk{position:absolute;top:9px;right:8px;width:19px;height:19px;border:2px solid var(--light);border-radius:6px;background:#fff;display:grid;place-items:center;color:#fff}
+.tcard .donechk:hover{border-color:var(--green)}
+.tcard .donechk.on{background:var(--green);border-color:var(--green)}
+.tcard .donechk svg{width:12px;height:12px}
+.tcard.is-done h4{text-decoration:line-through;color:var(--grey)}
+.progressbar{height:5px;border-radius:99px;background:var(--lighter);overflow:hidden;flex:1;min-width:50px}
+.progressbar i{display:block;height:100%;background:var(--green)}
+
+/* List view */
+.tlist{display:flex;flex-direction:column;gap:8px}
+.trow{display:flex;align-items:center;gap:12px;background:var(--white);border-radius:10px;box-shadow:var(--shadow);padding:10px 14px;cursor:pointer;border-left:4px solid transparent;flex-wrap:wrap}
+.trow:hover{box-shadow:var(--shadow-lg)}
+.trow .t-main{flex:1;min-width:180px}
+.trow h4{font-size:14px}
+.trow .sub{color:var(--grey);font-size:12px}
+.trow.is-done h4{text-decoration:line-through;color:var(--grey)}
+.chkbtn{width:21px;height:21px;border:2px solid var(--light);border-radius:7px;background:#fff;display:grid;place-items:center;color:#fff;flex:none}
+.chkbtn.on{background:var(--green);border-color:var(--green)}
+.chkbtn svg{width:13px;height:13px}
+.group-title{font-weight:800;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--grey);margin:18px 0 8px}
+
+/* Calendar */
+.cal-nav{display:flex;align-items:center;gap:10px}
+.cal-nav b{font-size:17px;min-width:170px;text-align:center}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-dow{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--grey);text-align:center;padding:6px 0}
+.cal-day{background:var(--white);border-radius:10px;min-height:104px;padding:7px 7px 5px;box-shadow:var(--shadow);font-size:12px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.cal-day.other{background:transparent;box-shadow:none;border:1.5px dashed var(--lighter);opacity:.65}
+.cal-day .dnum{font-weight:700;font-size:12.5px;color:var(--grey);display:flex;justify-content:space-between;align-items:center}
+.cal-day.today{outline:2px solid var(--orange)}
+.cal-day.today .dnum{color:var(--orange)}
+.cal-ev{border-radius:6px;padding:2.5px 7px;font-size:11px;font-weight:600;color:#fff;background:var(--grey);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+.cal-ev.ev-intern{background:var(--orange)}
+.cal-ev.ev-kunde{background:var(--dark)}
+.cal-ev.ev-wv{background:#fff;color:var(--blue);border:1.5px dashed var(--blue)}
+.cal-ev.ev-done{background:var(--green)}
+.cal-ev.ev-over{background:var(--red)}
+.cal-more{font-size:10.5px;color:var(--grey);cursor:pointer;font-weight:700}
+.cal-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--grey)}
+.cal-legend i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+
+/* Modal */
+.overlay{position:fixed;inset:0;background:rgba(29,29,27,.5);z-index:100;display:grid;place-items:center;padding:18px;overflow:auto}
+.modal{background:var(--white);border-radius:16px;box-shadow:var(--shadow-lg);width:100%;max-width:760px;max-height:92vh;display:flex;flex-direction:column;animation:pop .16s ease}
+.modal.small{max-width:470px}
+.modal.medium{max-width:600px}
+@keyframes pop{from{transform:scale(.97);opacity:.4}to{transform:scale(1);opacity:1}}
+.modal-head{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--lighter)}
+.modal-head h2{font-size:17px;flex:1}
+.modal-body{padding:18px 20px;overflow:auto}
+.modal-foot{display:flex;gap:8px;padding:14px 20px;border-top:1px solid var(--lighter);flex-wrap:wrap}
+.modal-foot .spacer{flex:1}
+.xbtn{background:var(--bg);border:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center}
+.xbtn svg{width:15px;height:15px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid .full{grid-column:1/-1}
+.fld label{display:block;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--grey);margin-bottom:5px}
+.fld input,.fld select,.fld textarea{width:100%;padding:9px 11px;border:1.5px solid var(--lighter);border-radius:9px;background:var(--bg)}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--orange);background:#fff}
+.fld textarea{resize:vertical;min-height:70px}
+.color-swatches{display:flex;gap:7px;flex-wrap:wrap}
+.swatch{width:26px;height:26px;border-radius:8px;border:2px solid transparent;cursor:pointer;position:relative}
+.swatch.sel{border-color:var(--dark);transform:scale(1.1)}
+.swatch.none{background:#fff;border:2px dashed var(--light)}
+.subsection{margin-top:18px;border-top:1px solid var(--lighter);padding-top:14px}
+.subsection>h3{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--grey);margin-bottom:9px;display:flex;align-items:center;gap:8px}
+.subsection>h3 .spacer{flex:1}
+.checklist-item{display:flex;align-items:center;gap:9px;padding:6px 4px;border-radius:8px}
+.checklist-item:hover{background:var(--bg)}
+.checklist-item span{flex:1}
+.checklist-item.done span{text-decoration:line-through;color:var(--grey)}
+.checklist-item .rm{background:none;border:none;color:var(--light);padding:2px}
+.checklist-item .rm:hover{color:var(--red)}
+.checklist-item .rm svg{width:14px;height:14px}
+.addline{display:flex;gap:8px;margin-top:6px}
+.addline input{flex:1;padding:8px 11px;border:1.5px solid var(--lighter);border-radius:8px;background:var(--bg)}
+.addline input:focus{outline:none;border-color:var(--orange)}
+.att-grid{display:flex;gap:9px;flex-wrap:wrap}
+.att{width:86px;position:relative}
+.att .thumb{width:86px;height:64px;border-radius:9px;background:var(--bg);border:1.5px solid var(--lighter);display:grid;place-items:center;overflow:hidden;cursor:pointer}
+.att .thumb img{width:100%;height:100%;object-fit:cover}
+.att .thumb svg{width:22px;height:22px;color:var(--grey)}
+.att .nm{font-size:10.5px;color:var(--grey);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
+.att .rm{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:99px;background:var(--dark);color:#fff;border:none;display:grid;place-items:center}
+.att .rm svg{width:10px;height:10px}
+.linkrow{display:flex;align-items:center;gap:8px;padding:5px 4px;font-size:13px}
+.linkrow a{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.comment{display:flex;gap:10px;margin-bottom:12px}
+.comment .avatar{width:30px;height:30px;font-size:11px}
+.comment .bubble{background:var(--bg);border-radius:0 12px 12px 12px;padding:9px 13px;flex:1}
+.comment .who{font-size:12px;font-weight:700}
+.comment .when{font-size:11px;color:var(--grey);font-weight:400;margin-left:6px}
+.histrow{display:flex;gap:9px;font-size:12.5px;color:var(--grey);padding:4px 0;border-left:2px solid var(--lighter);padding-left:12px;margin-left:6px}
+.histrow b{color:var(--dark)}
+.histrow .when{white-space:nowrap;font-size:11.5px}
+
+/* dropdown menu */
+.menu{position:fixed;background:var(--white);border-radius:11px;box-shadow:var(--shadow-lg);border:1px solid var(--lighter);z-index:200;min-width:190px;padding:5px;animation:pop .12s ease}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:none;padding:9px 11px;border-radius:8px;font-size:13.5px;text-align:left}
+.menu button:hover{background:var(--bg)}
+.menu button.danger{color:var(--red)}
+.menu button svg{width:15px;height:15px;color:var(--grey)}
+.menu button.danger svg{color:var(--red)}
+.menu hr{border:none;border-top:1px solid var(--lighter);margin:4px 6px}
+
+/* notifications panel */
+.notif-panel{position:fixed;top:64px;right:18px;width:360px;max-width:calc(100vw - 24px);background:var(--white);border-radius:14px;box-shadow:var(--shadow-lg);border:1px solid var(--lighter);z-index:150;max-height:70vh;display:flex;flex-direction:column;animation:pop .14s ease}
+.notif-head{display:flex;align-items:center;padding:13px 16px;border-bottom:1px solid var(--lighter);font-weight:700}
+.notif-list{overflow:auto;padding:6px}
+.notif{display:flex;gap:10px;padding:10px;border-radius:10px;cursor:pointer;align-items:flex-start}
+.notif:hover{background:var(--bg)}
+.notif .ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none}
+.notif .ic svg{width:15px;height:15px}
+.notif b{font-size:13px;display:block}
+.notif span{font-size:12px;color:var(--grey)}
+.empty{padding:34px 16px;text-align:center;color:var(--grey)}
+.empty .big{font-size:34px;margin-bottom:8px}
+.empty h3{color:var(--dark);margin-bottom:4px}
+
+/* Bausteine */
+.bstn-cat{margin-bottom:14px}
+.bstn-cat>h3{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--orange);margin-bottom:7px}
+.bstn{display:flex;align-items:center;gap:11px;padding:9px 11px;border:1.5px solid var(--lighter);border-radius:10px;margin-bottom:7px;cursor:pointer}
+.bstn:hover{border-color:var(--light)}
+.bstn.sel{border-color:var(--orange);background:var(--orange-soft)}
+.bstn b{font-size:13.5px;display:block}
+.bstn span{font-size:12px;color:var(--grey)}
+.bstn input{width:17px;height:17px;accent-color:var(--orange)}
+
+/* pdf import */
+.dropzone{border:2.5px dashed var(--light);border-radius:14px;padding:34px 18px;text-align:center;color:var(--grey);cursor:pointer;transition:.15s}
+.dropzone:hover,.dropzone.over{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}
+.dropzone svg{width:34px;height:34px;margin-bottom:8px}
+.pdf-pos{display:flex;gap:11px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--lighter);border-radius:10px;margin-bottom:8px;cursor:pointer}
+.pdf-pos.sel{border-color:var(--orange);background:var(--orange-soft)}
+.pdf-pos input{width:17px;height:17px;margin-top:2px;accent-color:var(--orange)}
+.pdf-pos b{display:block;font-size:13.5px}
+.pdf-pos span{font-size:12px;color:var(--grey)}
+.pdf-pos .price{margin-left:auto;font-weight:700;color:var(--orange);white-space:nowrap}
+
+/* settings */
+.card-panel{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px;max-width:640px}
+.card-panel h2{font-size:15.5px;margin-bottom:4px}
+.card-panel .hint{color:var(--grey);font-size:12.5px;margin-bottom:12px}
+.emp-row{display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px solid var(--bg)}
+.emp-row span{flex:1;font-weight:600}
+
+.toast-wrap{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:8px;align-items:center}
+.toast{background:var(--dark);color:#fff;border-radius:99px;padding:10px 20px;font-size:13.5px;box-shadow:var(--shadow-lg);animation:pop .15s ease;display:flex;gap:10px;align-items:center}
+.toast.err{background:var(--red)}
+.toast button{background:none;border:none;color:var(--orange);font-weight:700}
+
+.mob-overlay{display:none}
+@media(max-width:960px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:none}
+  .main{margin-left:0}
+  .burger{display:block}
+  .kanban{grid-template-columns:1fr;}
+  .form-grid{grid-template-columns:1fr}
+  .cal-day{min-height:74px}
+  .content{padding:14px}
+  .mob-overlay.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:55}
+}
+@media(max-width:640px){
+  #newTaskBtn{font-size:0;gap:0;padding:10px 11px}
+  #newTaskBtn svg{width:17px;height:17px}
+  .userselect select{max-width:78px}
+  .topbar{padding:10px 12px;gap:8px}
+}
+@media print{.sidebar,.topbar{display:none}.main{margin:0}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">PV</div>
+      <div class="brand-name">PLAN VISION3D<small>Web- &amp; 3D Design</small></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sidebar-foot">PlanVision3D · Aufgabenzentrale<br>Daten lokal im Browser gespeichert</div>
+  </aside>
+  <div class="mob-overlay" id="mobOverlay" onclick="toggleSidebar(false)"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="burger" onclick="toggleSidebar()" aria-label="Menü">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="searchwrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="globalSearch" placeholder="Aufgaben, Kunden, Labels durchsuchen …" oninput="onSearch(this.value)">
+      </div>
+      <div class="topbar-right">
+        <button class="iconbtn" id="notifBtn" onclick="toggleNotifs(event)" title="Benachrichtigungen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <span class="dot" id="notifDot" style="display:none">0</span>
+        </button>
+        <div class="userselect" title="Wer arbeitet gerade? (für Zuweisung & Verlauf)">
+          <span class="avatar" id="curUserAv">–</span>
+          <select id="curUserSel" onchange="setCurrentUser(this.value)"></select>
+        </div>
+        <button class="btn btn-primary" onclick="openTaskModal()" id="newTaskBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          Neue Aufgabe
+        </button>
+      </div>
+    </header>
+    <main class="content" id="content"></main>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+<div id="menuRoot"></div>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script type="module">
+  // pdf.js lokal aus dem Repo laden (kein CDN nötig)
+  try{
+    const lib = await import('./vendor/pdf.min.mjs');
+    lib.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.mjs';
+    window.pdfjsLib = lib;
+  }catch(e){ console.warn('pdf.js konnte nicht geladen werden – PDF-Import deaktiviert.', e); }
+</script>
+<script>
+/* =========================================================
+   PlanVision3D Aufgabenzentrale
+   Kunden · Projekte · Aufgaben · Kanban · Kalender · PDF-Import
+   ========================================================= */
+'use strict';
+
+/* ---------- Icons ---------- */
+const I = {
+  dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+  board:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v12"/></svg>',
+  list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  archive:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22V4c0-.6.4-1 1-1h13l-3 5 3 5H5"/></svg>',
+  paper:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.4 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>',
+  comment:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  file:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
+  upload:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>',
+  repeat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+  puzzle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19.4 13.6a1.9 1.9 0 0 1 0-3.2l1.1-.7a.8.8 0 0 0 .3-1L19.6 6a.8.8 0 0 0-1-.4l-1.2.5a1.9 1.9 0 0 1-2.7-1.6l-.1-1.3a.8.8 0 0 0-.8-.7h-3.4a.8.8 0 0 0-.8.7l-.1 1.3a1.9 1.9 0 0 1-2.7 1.6L5.5 5.6a.8.8 0 0 0-1 .4L3.2 8.7a.8.8 0 0 0 .3 1l1.1.7a1.9 1.9 0 0 1 0 3.2l-1.1.7a.8.8 0 0 0-.3 1L4.4 18a.8.8 0 0 0 1 .4l1.2-.5a1.9 1.9 0 0 1 2.7 1.6l.1 1.3c0 .4.4.7.8.7h3.4c.4 0 .8-.3.8-.7l.1-1.3a1.9 1.9 0 0 1 2.7-1.6l1.2.5a.8.8 0 0 0 1-.4l1.3-2.7a.8.8 0 0 0-.3-1z"/><circle cx="12" cy="12" r="2.5"/></svg>',
+  eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
+  link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+  restore:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+  pdf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>',
+  folder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.2 3.9A2 2 0 0 0 7.5 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>'
+};
+
+/* ---------- Bausteine (aus planvision3d.de/angebot) ---------- */
+const BAUSTEINE = [
+  {cat:'Medien', name:'Außenvisualisierungen', desc:'Vogel-, Eingangs- und Gartenperspektive', typ:'Visualisierung', check:['Vogelperspektive','Eingangsperspektive','Gartenperspektive','Kundenfreigabe']},
+  {cat:'Medien', name:'Innenraumvisualisierung', desc:'z. B. Wohnen, Küche, Bad oder Schlafen', typ:'Visualisierung', check:['Raumauswahl abstimmen','Rendering erstellen','Kundenfreigabe']},
+  {cat:'Medien', name:'3D-Animation', desc:'Außenansicht & Umfeld', typ:'Visualisierung', check:['Kamerafahrt festlegen','Animation rendern','Kundenfreigabe']},
+  {cat:'Digitale Präsenz', name:'Projektwebseite', desc:'Struktur, Inhalte & Conversion-Logik · inkl. 1 Jahr Hosting', typ:'Website', check:['Struktur & Inhalte','Design umsetzen','Kontakt & Lead-Formulare','Mobile Ansicht','Kundenfreigabe','Livegang']},
+  {cat:'Digitale Präsenz', name:'Kontakt & Lead-Erfassung', desc:'Formulare und Call-to-Actions', typ:'Website', check:['Formulare einrichten','Test-Anfragen prüfen']},
+  {cat:'Digitale Präsenz', name:'Website-Betrieb & Wartung', desc:'Hosting & technische Betreuung', typ:'Hosting', check:['Hosting einrichten','Backups aktivieren']},
+  {cat:'Präsentation', name:'2D Marketinggrundrisse', desc:'pro Wohnungstyp', typ:'Visualisierung', check:['Grundrisse aufbereiten','Möblierung','Kundenfreigabe']},
+  {cat:'Präsentation', name:'Wohnungsfinder', desc:'interaktiv auf der Webseite', typ:'Website', check:['Wohnungsdaten erfassen','Interaktive Ansicht bauen','Einbindung Webseite']},
+  {cat:'Präsentation', name:'Virtueller Rundgang', desc:'Interaktive 360°-Präsentation', typ:'Visualisierung', check:['Panoramen rendern','Tour verknüpfen','Kundenfreigabe']},
+  {cat:'Offline Marketing', name:'Flyer Druckvorlage', desc:'Druckfertige Vorlage als PDF', typ:'Print', check:['Layout & Texte','Bildauswahl','Druckfreigabe']},
+  {cat:'Offline Marketing', name:'Projekt-Exposé', desc:'druck- & mailfähig', typ:'Print', check:['Inhalte sammeln','Layout erstellen','Kundenfreigabe']},
+  {cat:'Offline Marketing', name:'Bauschild Druckvorlage', desc:'Druckvorlage für das Bauschild vor Ort', typ:'Print', check:['Format klären','Gestaltung','Druckfreigabe']},
+  {cat:'Videoproduktion', name:'Video-Skript', desc:'Konzeption und Skript für Imagefilm oder Reels', typ:'Video', check:['Konzept','Skript schreiben','Kundenfreigabe']},
+  {cat:'Videoproduktion', name:'Vor-Ort-Dreh', desc:'Professionelle Aufnahmen vor Ort inkl. Interviews', typ:'Video', check:['Drehtermin abstimmen','Dreh durchführen','Material sichten']},
+  {cat:'Videoproduktion', name:'Video Schnitt', desc:'Schnitt, Finalisierung und Aufbereitung', typ:'Video', check:['Rohschnitt','Feinschnitt','Kundenfreigabe','Export']},
+  {cat:'Online-Marketing', name:'META Werbekampagnen', desc:'Strategisches Kampagnen-Setup und Zielgruppen', typ:'Werbeanzeige', check:['Zielgruppen definieren','Anzeigen erstellen','Kampagne live schalten','Kampagnenkontrolle']},
+  {cat:'Online-Marketing', name:'META Pixel & Conversion', desc:'Tracking, Events und Conversion-Messung', typ:'Werbeanzeige', check:['Pixel einbauen','Events testen']},
+  {cat:'Online-Marketing', name:'Persönliche Betreuung', desc:'Laufende Optimierung, Reporting je Monat', typ:'Marketing', check:['Monatsreport','Optimierung']},
+  {cat:'Online-Marketing', name:'E-Mail Automation', desc:'Automatisierte E-Mail-Strecken', typ:'Marketing', check:['Strecke konzipieren','Mails aufsetzen','Test & Livegang']},
+  {cat:'Verwaltung', name:'Rechnung stellen', desc:'Rechnung erstellen und versenden', typ:'Rechnung', check:['Rechnung erstellen','Versand','Zahlungseingang prüfen']},
+  {cat:'Verwaltung', name:'Hosting-Verlängerung', desc:'Jährliche Hosting-Abrechnung', typ:'Hosting', check:['Rechnung stellen','Verlängerung bestätigen']}
+];
+
+const TASK_TYPES = ['Website','Visualisierung','Rechnung','Werbeanzeige','Video','Print','Marketing','Hosting','Sonstiges'];
+const PRIORITIES = ['niedrig','mittel','hoch'];
+const STATUS = [
+  {id:'offen', name:'Offen', color:'#878787'},
+  {id:'bearbeitung', name:'In Bearbeitung', color:'#e0a800'},
+  {id:'erledigt', name:'Erledigt', color:'#3d9a50'}
+];
+const FREIGABE = ['Nicht erforderlich','Freigabe angefragt','Freigegeben','Änderungen nötig'];
+const RECUR = [
+  {id:'', name:'Nicht wiederkehrend'},
+  {id:'woechentlich', name:'Wöchentlich'},
+  {id:'monatlich', name:'Monatlich'},
+  {id:'quartal', name:'Vierteljährlich'},
+  {id:'jaehrlich', name:'Jährlich'}
+];
+const CARD_COLORS = ['', '#E95325', '#3572b0', '#3d9a50', '#e0a800', '#d63b2f', '#8e5bb5', '#878787'];
+const CUST_COLORS = ['#E95325','#1D1D1B','#3572b0','#3d9a50','#8e5bb5','#e0a800','#d63b2f','#878787'];
+</script>
+<script>
+/* ---------- State & Storage ---------- */
+const LS_KEY = 'pv3d_todo_v1';
+
+function defaultState(){
+  return {
+    version:1,
+    settings:{ employees:['Hossein'], currentUser:'Hossein', notifReadAt:0 },
+    customers:[], projects:[], tasks:[],
+    seq:1
+  };
+}
+let S = load();
+function load(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){ const s = JSON.parse(raw); return Object.assign(defaultState(), s); }
+  }catch(e){ console.warn('load failed', e); }
+  return defaultState();
+}
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }
+  catch(e){
+    toast('Speichern fehlgeschlagen – Speicher voll? Große Anhänge entfernen.', true);
+    console.error(e);
+  }
+}
+function uid(){ return 't' + (S.seq++) + '_' + Math.random().toString(36).slice(2,8); }
+
+/* UI state (nicht gespeichert) */
+const UI = {
+  view:'dashboard',          // dashboard | tasks | kalender | kunden | archiv | einstellungen | kunde
+  customerId:null,           // bei view 'kunde'
+  boardMode:'kanban',        // kanban | liste
+  search:'',
+  filters:{ kunde:'', mitarbeiter:'', prio:'', typ:'', label:'', showDone:true },
+  calY:(new Date()).getFullYear(), calM:(new Date()).getMonth(),
+  notifOpen:false
+};
+
+/* ---------- Helpers ---------- */
+const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const byId = id => document.getElementById(id);
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function fmtDate(iso){
+  if(!iso) return '';
+  const [y,m,d] = iso.split('-');
+  return `${d}.${m}.${y}`;
+}
+function fmtDateTime(ts){
+  const d = new Date(ts);
+  return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'}) + ' ' + d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+}
+function daysDiff(iso){ // iso date vs heute (negativ = überfällig)
+  if(!iso) return null;
+  const t = new Date(todayStr()+'T00:00:00');
+  const d = new Date(iso+'T00:00:00');
+  return Math.round((d-t)/86400000);
+}
+function initials(name){
+  if(!name) return '–';
+  return name.trim().split(/\s+/).map(p=>p[0]).slice(0,2).join('');
+}
+function customer(id){ return S.customers.find(c=>c.id===id); }
+function project(id){ return S.projects.find(p=>p.id===id); }
+function task(id){ return S.tasks.find(t=>t.id===id); }
+function activeTasks(){ return S.tasks.filter(t=>!t.archived); }
+function isOverdue(t){
+  if(t.status==='erledigt') return false;
+  const dl = t.deadlineIntern || t.deadlineKunde;
+  const both = [t.deadlineIntern, t.deadlineKunde].filter(Boolean);
+  return both.some(d => daysDiff(d) < 0);
+}
+function nextDeadline(t){
+  const ds = [t.deadlineIntern, t.deadlineKunde].filter(Boolean).sort();
+  return ds[0] || null;
+}
+function curUser(){ return S.settings.currentUser || S.settings.employees[0] || 'Ich'; }
+function logH(t, text){
+  t.history = t.history || [];
+  t.history.unshift({at:Date.now(), user:curUser(), text});
+  if(t.history.length>80) t.history.length = 80;
+}
+function toast(msg, err, undoFn){
+  const el = document.createElement('div');
+  el.className = 'toast' + (err?' err':'');
+  el.innerHTML = esc(msg) + (undoFn?'<button>Rückgängig</button>':'');
+  if(undoFn) el.querySelector('button').onclick = ()=>{ undoFn(); el.remove(); };
+  byId('toastWrap').appendChild(el);
+  setTimeout(()=>el.remove(), undoFn?6000:3200);
+}
+function confirmDlg(title, text, okLabel, cb){
+  openModal(`
+    <div class="modal small">
+      <div class="modal-head"><h2>${esc(title)}</h2><button class="xbtn" onclick="closeModal()">${I.x}</button></div>
+      <div class="modal-body"><p style="color:var(--grey)">${esc(text)}</p></div>
+      <div class="modal-foot"><span class="spacer"></span>
+        <button class="btn" onclick="closeModal()">Abbrechen</button>
+        <button class="btn btn-danger" id="cdlgOk">${esc(okLabel)}</button>
+      </div>
+    </div>`);
+  byId('cdlgOk').onclick = ()=>{ closeModal(); cb(); };
+}
+
+/* ---------- Modal / Menu Infrastruktur ---------- */
+function openModal(html){
+  const root = byId('modalRoot');
+  const ov = document.createElement('div');
+  ov.className = 'overlay';
+  ov.innerHTML = html;
+  ov.addEventListener('mousedown', e=>{ if(e.target===ov) closeModal(); });
+  root.appendChild(ov);
+  return ov;
+}
+function closeModal(){
+  const root = byId('modalRoot');
+  if(root.lastElementChild) root.lastElementChild.remove();
+}
+function closeAllModals(){ byId('modalRoot').innerHTML=''; }
+function openMenu(anchorEv, items){
+  closeMenu();
+  anchorEv.stopPropagation();
+  const m = document.createElement('div');
+  m.className = 'menu';
+  m.innerHTML = items.map((it,i)=> it==='hr' ? '<hr>' :
+    `<button class="${it.danger?'danger':''}" data-i="${i}">${it.icon||''}${esc(it.label)}</button>`).join('');
+  document.body.appendChild(m);
+  const r = anchorEv.currentTarget.getBoundingClientRect();
+  let x = Math.min(r.left, window.innerWidth - 210), y = r.bottom + 4;
+  m.style.left = x+'px'; m.style.top = y+'px';
+  const mh = m.getBoundingClientRect().height;
+  if(y+mh > window.innerHeight-10) m.style.top = Math.max(8, r.top-mh-4)+'px';
+  m.querySelectorAll('button').forEach(b=>{
+    b.onclick = e=>{ e.stopPropagation(); closeMenu(); items[+b.dataset.i].fn(); };
+  });
+  setTimeout(()=>document.addEventListener('click', closeMenu, {once:true}));
+}
+function closeMenu(){ document.querySelectorAll('.menu').forEach(m=>m.remove()); }
+function toggleSidebar(force){
+  const sb = byId('sidebar');
+  const show = force!==undefined ? force : !sb.classList.contains('open');
+  sb.classList.toggle('open', show);
+  byId('mobOverlay').classList.toggle('show', show);
+}
+
+/* ---------- Navigation ---------- */
+function go(view, customerId){
+  UI.view = view;
+  UI.customerId = customerId || null;
+  UI.notifOpen = false;
+  toggleSidebar(false);
+  render();
+  window.scrollTo(0,0);
+}
+function renderNav(){
+  const open = activeTasks().filter(t=>t.status!=='erledigt').length;
+  const over = activeTasks().filter(isOverdue).length;
+  const items = [
+    {id:'dashboard', label:'Dashboard', icon:I.dash},
+    {id:'tasks', label:'Aufgaben', icon:I.board, count:open||''},
+    {id:'kalender', label:'Kalender', icon:I.cal},
+    {id:'kunden', label:'Kunden', icon:I.users},
+    'sep',
+    {id:'archiv', label:'Archiv', icon:I.archive},
+    {id:'einstellungen', label:'Einstellungen', icon:I.gear}
+  ];
+  byId('nav').innerHTML = items.map(it=> it==='sep' ? '<div class="nav-sep">Verwaltung</div>' : `
+    <button class="nav-item ${UI.view===it.id||(UI.view==='kunde'&&it.id==='kunden')?'active':''}" onclick="go('${it.id}')">
+      ${it.icon}<span>${it.label}</span>${it.count?`<span class="count">${it.count}</span>`:''}
+    </button>`).join('');
+}
+
+/* ---------- Render Dispatch ---------- */
+function render(){
+  renderNav();
+  renderUserSelect();
+  renderNotifBadge();
+  const c = byId('content');
+  switch(UI.view){
+    case 'dashboard': c.innerHTML = vDashboard(); break;
+    case 'tasks': c.innerHTML = vTasks(); break;
+    case 'kunde': c.innerHTML = vKunde(); break;
+    case 'kalender': c.innerHTML = vKalender(); break;
+    case 'kunden': c.innerHTML = vKunden(); break;
+    case 'archiv': c.innerHTML = vArchiv(); break;
+    case 'einstellungen': c.innerHTML = vSettings(); break;
+  }
+  wireDnD();
+}
+function renderUserSelect(){
+  const sel = byId('curUserSel');
+  sel.innerHTML = S.settings.employees.map(e=>`<option ${e===curUser()?'selected':''}>${esc(e)}</option>`).join('') || '<option>Ich</option>';
+  byId('curUserAv').textContent = initials(curUser());
+}
+function setCurrentUser(name){ S.settings.currentUser = name; save(); render(); }
+function onSearch(v){
+  UI.search = v.trim().toLowerCase();
+  if(!['tasks','kunde','archiv'].includes(UI.view)) UI.view='tasks';
+  render();
+}
+
+/* ---------- Task-Filterung ---------- */
+function filteredTasks(scope){ // scope: {customerId} optional
+  let list = activeTasks();
+  if(scope && scope.customerId) list = list.filter(t=>t.customerId===scope.customerId);
+  const f = UI.filters;
+  if(f.kunde && !(scope&&scope.customerId)) list = list.filter(t=>t.customerId===f.kunde);
+  if(f.mitarbeiter) list = list.filter(t=>t.assignee===f.mitarbeiter);
+  if(f.prio) list = list.filter(t=>t.prio===f.prio);
+  if(f.typ) list = list.filter(t=>t.typ===f.typ);
+  if(f.label) list = list.filter(t=>(t.labels||[]).includes(f.label));
+  if(!f.showDone) list = list.filter(t=>t.status!=='erledigt');
+  if(UI.search){
+    const q = UI.search;
+    list = list.filter(t=>{
+      const cu = customer(t.customerId);
+      const hay = [t.title,t.desc,t.typ,(t.labels||[]).join(' '),t.assignee,cu&&cu.name,cu&&cu.company,project(t.projectId)?.name].filter(Boolean).join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+  }
+  return list;
+}
+function allLabels(){
+  const s = new Set();
+  activeTasks().forEach(t=>(t.labels||[]).forEach(l=>s.add(l)));
+  return [...s].sort();
+}
+</script>
+<script>
+/* =================== VIEWS =================== */
+
+/* ---------- Dashboard ---------- */
+function vDashboard(){
+  const ts = activeTasks();
+  const open = ts.filter(t=>t.status==='offen').length;
+  const prog = ts.filter(t=>t.status==='bearbeitung').length;
+  const over = ts.filter(isOverdue).length;
+  const week = ts.filter(t=>{ const d=daysDiff(nextDeadline(t)); return t.status!=='erledigt' && d!==null && d>=0 && d<=7; }).length;
+  const wv = ts.filter(t=> t.status!=='erledigt' && t.wiedervorlage && daysDiff(t.wiedervorlage)<=0);
+  const cust = S.customers.filter(c=>!c.archived);
+
+  const upcoming = ts.filter(t=>t.status!=='erledigt' && nextDeadline(t))
+    .sort((a,b)=> nextDeadline(a) < nextDeadline(b) ? -1:1).slice(0,7);
+
+  return `
+  <div class="view-head">
+    <div>
+      <div class="view-title">Dashboard</div>
+      <div style="color:var(--grey);font-size:13px">${new Date().toLocaleDateString('de-DE',{weekday:'long', day:'numeric', month:'long', year:'numeric'})} · Willkommen zurück, ${esc(curUser())}!</div>
+    </div>
+    <span class="spacer"></span>
+    <button class="btn" onclick="openBausteinModal()">${I.puzzle} Bausteine</button>
+    <button class="btn" onclick="openPdfImport()">${I.pdf} Angebot importieren</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat s-dark" onclick="UI.filters={kunde:'',mitarbeiter:'',prio:'',typ:'',label:'',showDone:false};go('tasks')"><b>${open}</b><span>Offene Aufgaben</span></div>
+    <div class="stat s-orange" onclick="go('tasks')"><b>${prog}</b><span>In Bearbeitung</span></div>
+    <div class="stat s-red" onclick="go('tasks')"><b>${over}</b><span>Überfällig</span></div>
+    <div class="stat s-green" onclick="go('kalender')"><b>${week}</b><span>Fällig in 7 Tagen</span></div>
+  </div>
+
+  ${wv.length?`
+  <div class="card-panel" style="max-width:none;border-left:4px solid var(--blue)">
+    <h2>${I.bell} Wiedervorlage heute</h2>
+    <div class="hint">Diese Aufgaben hast du dir zur Wiedervorlage markiert.</div>
+    ${wv.map(t=>`<div class="linkrow" style="cursor:pointer" onclick="openTaskModal('${t.id}')">
+      ${I.clock}<a>${esc(t.title)}</a><span class="badge">${esc(customer(t.customerId)?.name||'–')}</span>
+      <span class="badge ${daysDiff(t.wiedervorlage)<0?'b-overdue':'b-today'}">${fmtDate(t.wiedervorlage)}</span></div>`).join('')}
+  </div>`:''}
+
+  <h2 style="font-size:16px;margin:6px 0 12px">Aktuelle Kunden</h2>
+  <div class="grid-cards" style="margin-bottom:26px">
+    ${cust.map(cCard).join('')}
+    <button class="ccard-new" onclick="openCustomerModal()">${I.plus}&nbsp; Neuer Kunde</button>
+  </div>
+
+  <h2 style="font-size:16px;margin:6px 0 12px">Nächste Fristen</h2>
+  <div class="tlist">
+    ${upcoming.length ? upcoming.map(tRow).join('') : `<div class="empty"><div class="big">🎉</div><h3>Keine anstehenden Fristen</h3>Alles im grünen Bereich.</div>`}
+  </div>`;
+}
+
+function cCard(c){
+  const ts = activeTasks().filter(t=>t.customerId===c.id);
+  const open = ts.filter(t=>t.status!=='erledigt').length;
+  const over = ts.filter(isOverdue).length;
+  const next = ts.filter(t=>t.status!=='erledigt'&&nextDeadline(t)).map(nextDeadline).sort()[0];
+  const projs = S.projects.filter(p=>p.customerId===c.id && !p.archived);
+  return `
+  <div class="ccard" style="border-top-color:${c.color||'var(--light)'}" onclick="go('kunde','${c.id}')">
+    <button class="kebab" onclick="customerMenu(event,'${c.id}')">${I.dots}</button>
+    <div class="ccard-top">
+      <span class="avatar" style="background:${c.color||'var(--dark)'}">${initials(c.name)}</span>
+      <div style="min-width:0">
+        <h3>${esc(c.name)}</h3>
+        <div class="sub">${esc(c.company||c.contact||'')}</div>
+      </div>
+    </div>
+    ${projs.length?`<div class="sub" style="margin:2px 0 0">${I.folder.replace('width="24"','')} ${projs.map(p=>esc(p.name)).join(' · ')}</div>`:''}
+    <div class="ccard-metrics">
+      <span class="badge ${open?'b-open':'b-done'}">${open} offen</span>
+      ${over?`<span class="badge b-overdue">${over} überfällig</span>`:''}
+      ${next?`<span class="badge b-today">${I.clock} ${fmtDate(next)}</span>`:''}
+    </div>
+  </div>`;
+}
+
+/* ---------- Kundenübersicht ---------- */
+function vKunden(){
+  const cust = S.customers.filter(c=>!c.archived);
+  return `
+  <div class="view-head">
+    <div class="view-title">Kunden</div>
+    <span class="spacer"></span>
+    <button class="btn btn-primary" onclick="openCustomerModal()">${I.plus} Neuer Kunde</button>
+  </div>
+  <div class="grid-cards">
+    ${cust.map(cCard).join('')}
+    <button class="ccard-new" onclick="openCustomerModal()">${I.plus}&nbsp; Neuer Kunde</button>
+  </div>
+  ${S.customers.some(c=>c.archived)?`<div class="group-title" style="margin-top:26px">Archivierte Kunden</div>
+  <div class="grid-cards">${S.customers.filter(c=>c.archived).map(c=>`
+    <div class="ccard" style="opacity:.65;border-top-color:${c.color||'var(--light)'}">
+      <button class="kebab" onclick="customerMenu(event,'${c.id}')">${I.dots}</button>
+      <div class="ccard-top"><span class="avatar" style="background:${c.color||'var(--dark)'}">${initials(c.name)}</span>
+      <div><h3>${esc(c.name)}</h3><div class="sub">Archiviert</div></div></div>
+    </div>`).join('')}</div>`:''}`;
+}
+
+/* ---------- Kunde (Detail = Board für Kunde) ---------- */
+function vKunde(){
+  const c = customer(UI.customerId);
+  if(!c) return vKunden();
+  const projs = S.projects.filter(p=>p.customerId===c.id && !p.archived);
+  return `
+  <div class="view-head">
+    <button class="btn btn-ghost btn-sm" onclick="go('kunden')">← Kunden</button>
+    <span class="avatar" style="background:${c.color||'var(--dark)'}">${initials(c.name)}</span>
+    <div>
+      <div class="view-title">${esc(c.name)}</div>
+      <div style="color:var(--grey);font-size:12.5px">${esc([c.company,c.contact,c.email,c.phone].filter(Boolean).join(' · '))||'&nbsp;'}</div>
+    </div>
+    <span class="spacer"></span>
+    <button class="btn btn-sm" onclick="openCustomerModal('${c.id}')">${I.edit} Bearbeiten</button>
+    <button class="btn btn-sm" onclick="openProjectModal('${c.id}')">${I.folder} Projekt</button>
+    <button class="btn btn-sm" onclick="openBausteinModal('${c.id}')">${I.puzzle} Bausteine</button>
+    <button class="btn btn-sm" onclick="openPdfImport('${c.id}')">${I.pdf} PDF-Import</button>
+    <button class="btn btn-primary btn-sm" onclick="openTaskModal(null,{customerId:'${c.id}'})">${I.plus} Aufgabe</button>
+  </div>
+  ${projs.length?`<div style="display:flex;gap:7px;flex-wrap:wrap;margin:-8px 0 14px">${projs.map(p=>`
+    <span class="badge b-label" style="font-size:12px;padding:5px 12px">${I.folder} ${esc(p.name)}
+    <button style="background:none;border:none;padding:0 0 0 4px;color:var(--grey);cursor:pointer" title="Projekt bearbeiten" onclick="openProjectModal('${c.id}','${p.id}')">${I.edit}</button></span>`).join('')}</div>`:''}
+  ${filterBar()}
+  ${UI.boardMode==='kanban' ? kanban({customerId:c.id}) : listView({customerId:c.id})}`;
+}
+
+/* ---------- Aufgaben (global) ---------- */
+function vTasks(){
+  return `
+  <div class="view-head">
+    <div class="view-title">Aufgaben</div>
+    <span class="spacer"></span>
+    <button class="btn" onclick="openBausteinModal()">${I.puzzle} Bausteine</button>
+    <button class="btn btn-primary" onclick="openTaskModal()">${I.plus} Neue Aufgabe</button>
+  </div>
+  ${filterBar(true)}
+  ${UI.boardMode==='kanban' ? kanban() : listView()}`;
+}
+
+function filterBar(withKunde){
+  const f = UI.filters;
+  const labels = allLabels();
+  return `
+  <div class="filterbar">
+    <div class="seg">
+      <button class="${UI.boardMode==='kanban'?'active':''}" onclick="UI.boardMode='kanban';render()">Kanban</button>
+      <button class="${UI.boardMode==='liste'?'active':''}" onclick="UI.boardMode='liste';render()">Liste</button>
+    </div>
+    ${withKunde?`<select onchange="UI.filters.kunde=this.value;render()">
+      <option value="">Alle Kunden</option>
+      ${S.customers.filter(c=>!c.archived).map(c=>`<option value="${c.id}" ${f.kunde===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}
+    </select>`:''}
+    <select onchange="UI.filters.mitarbeiter=this.value;render()">
+      <option value="">Alle Mitarbeiter</option>
+      ${S.settings.employees.map(e=>`<option ${f.mitarbeiter===e?'selected':''}>${esc(e)}</option>`).join('')}
+    </select>
+    <select onchange="UI.filters.prio=this.value;render()">
+      <option value="">Alle Prioritäten</option>
+      ${PRIORITIES.map(p=>`<option ${f.prio===p?'selected':''}>${p}</option>`).join('')}
+    </select>
+    <select onchange="UI.filters.typ=this.value;render()">
+      <option value="">Alle Typen</option>
+      ${TASK_TYPES.map(t=>`<option ${f.typ===t?'selected':''}>${t}</option>`).join('')}
+    </select>
+    ${labels.length?`<select onchange="UI.filters.label=this.value;render()">
+      <option value="">Alle Labels</option>
+      ${labels.map(l=>`<option ${f.label===l?'selected':''}>${esc(l)}</option>`).join('')}
+    </select>`:''}
+    <label class="chk"><input type="checkbox" ${f.showDone?'checked':''} onchange="UI.filters.showDone=this.checked;render()"> Erledigte zeigen</label>
+    ${(f.kunde||f.mitarbeiter||f.prio||f.typ||f.label||UI.search)?`<button class="btn btn-sm btn-ghost" onclick="resetFilters()">Filter zurücksetzen</button>`:''}
+  </div>`;
+}
+function resetFilters(){
+  UI.filters = {kunde:'',mitarbeiter:'',prio:'',typ:'',label:'',showDone:true};
+  UI.search=''; byId('globalSearch').value='';
+  render();
+}
+
+/* ---------- Kanban ---------- */
+function kanban(scope){
+  const list = filteredTasks(scope);
+  return `<div class="kanban">` + STATUS.map(st=>{
+    const items = list.filter(t=>t.status===st.id).sort(sortTasks);
+    return `
+    <div class="kcol" data-status="${st.id}">
+      <div class="kcol-head"><span class="dot-st" style="background:${st.color}"></span>${st.name}
+        <span class="cnt">${items.length}</span>
+        <span style="flex:1"></span>
+        <button class="btn btn-sm btn-ghost" style="border:none;padding:3px 7px" title="Aufgabe hier anlegen"
+          onclick="openTaskModal(null,{status:'${st.id}'${scope&&scope.customerId?`,customerId:'${scope.customerId}'`:''}})">${I.plus}</button>
+      </div>
+      <div class="kcol-body">${items.map(tCard).join('') || `<div class="empty" style="padding:18px;font-size:12.5px">Keine Aufgaben</div>`}</div>
+    </div>`;
+  }).join('') + `</div>`;
+}
+function sortTasks(a,b){
+  const pr = {hoch:0, mittel:1, niedrig:2};
+  const da = nextDeadline(a)||'9999', db2 = nextDeadline(b)||'9999';
+  if(da!==db2) return da<db2?-1:1;
+  return (pr[a.prio]??3)-(pr[b.prio]??3);
+}
+
+function deadlineBadge(t){
+  const dl = nextDeadline(t);
+  if(!dl) return '';
+  const d = daysDiff(dl);
+  if(t.status==='erledigt') return `<span class="badge b-done">${I.check} ${fmtDate(dl)}</span>`;
+  if(d<0) return `<span class="badge b-overdue">${I.clock} ${Math.abs(d)} Tg. überfällig</span>`;
+  if(d===0) return `<span class="badge b-today">${I.clock} Heute fällig</span>`;
+  if(d<=3) return `<span class="badge b-today">${I.clock} ${fmtDate(dl)}</span>`;
+  return `<span class="badge">${I.clock} ${fmtDate(dl)}</span>`;
+}
+
+function tCard(t){
+  const c = customer(t.customerId);
+  const done = (t.checklist||[]).filter(i=>i.done).length, tot=(t.checklist||[]).length;
+  return `
+  <div class="tcard ${t.status==='erledigt'?'is-done':''}" draggable="true" data-tid="${t.id}"
+    style="${t.color?`border-left-color:${t.color}`:''}" onclick="openTaskModal('${t.id}')">
+    <button class="donechk ${t.status==='erledigt'?'on':''}" title="Abhaken" onclick="event.stopPropagation();toggleDone('${t.id}')">${I.check}</button>
+    <div class="tcard-badges">
+      <span class="badge b-prio-${t.prio}">${I.flag} ${t.prio}</span>
+      ${t.typ?`<span class="badge b-label">${esc(t.typ)}</span>`:''}
+      ${(t.labels||[]).slice(0,3).map(l=>`<span class="badge b-label">${esc(l)}</span>`).join('')}
+      ${t.recurring?`<span class="badge b-orange" title="Wiederkehrend">${I.repeat}</span>`:''}
+      ${t.freigabe==='Freigegeben'?`<span class="badge b-approved">${I.check} Freigabe</span>`:t.freigabe==='Freigabe angefragt'?`<span class="badge b-today">${I.eye} Freigabe?</span>`:t.freigabe==='Änderungen nötig'?`<span class="badge b-overdue">Änderungen</span>`:''}
+    </div>
+    <h4>${esc(t.title)}</h4>
+    ${t.desc?`<div class="desc">${esc(t.desc)}</div>`:''}
+    <div class="tcard-foot">
+      ${t.assignee?`<span class="avatar" title="${esc(t.assignee)}" style="background:var(--grey)">${initials(t.assignee)}</span>`:''}
+      ${c?`<span class="meta" style="color:${c.color||'var(--grey)'};font-weight:600">${esc(c.name)}</span>`:''}
+      ${deadlineBadge(t)}
+      ${tot?`<span class="meta">${I.check.replace('stroke-width="3"','stroke-width="2.5"')} ${done}/${tot}</span><span class="progressbar"><i style="width:${Math.round(done/tot*100)}%"></i></span>`:''}
+      ${(t.attachments||[]).length?`<span class="meta">${I.paper} ${t.attachments.length}</span>`:''}
+      ${(t.comments||[]).length?`<span class="meta">${I.comment} ${t.comments.length}</span>`:''}
+      ${t.aufwand?`<span class="meta">${t.aufwand} h</span>`:''}
+    </div>
+  </div>`;
+}
+
+/* ---------- Liste ---------- */
+function listView(scope){
+  const list = filteredTasks(scope).sort(sortTasks);
+  const open = list.filter(t=>t.status==='offen');
+  const prog = list.filter(t=>t.status==='bearbeitung');
+  const doneL = list.filter(t=>t.status==='erledigt');
+  const grp = (title,items)=> items.length?`<div class="group-title">${title} · ${items.length}</div><div class="tlist">${items.map(tRow).join('')}</div>`:'';
+  if(!list.length) return `<div class="empty"><div class="big">📋</div><h3>Keine Aufgaben gefunden</h3>Lege eine neue Aufgabe an oder passe die Filter an.</div>`;
+  return grp('Offen',open)+grp('In Bearbeitung',prog)+grp('Erledigt',doneL);
+}
+function tRow(t){
+  const c = customer(t.customerId);
+  const p = project(t.projectId);
+  return `
+  <div class="trow ${t.status==='erledigt'?'is-done':''}" style="${t.color?`border-left-color:${t.color}`:''}" onclick="openTaskModal('${t.id}')">
+    <button class="chkbtn ${t.status==='erledigt'?'on':''}" onclick="event.stopPropagation();toggleDone('${t.id}')">${I.check}</button>
+    <div class="t-main">
+      <h4>${esc(t.title)}</h4>
+      <div class="sub">${esc([c&&c.name, p&&p.name, t.typ].filter(Boolean).join(' · '))}</div>
+    </div>
+    <span class="badge b-prio-${t.prio}">${t.prio}</span>
+    ${statusBadge(t.status)}
+    ${deadlineBadge(t)}
+    ${t.assignee?`<span class="avatar" style="width:26px;height:26px;font-size:10px;background:var(--grey)" title="${esc(t.assignee)}">${initials(t.assignee)}</span>`:''}
+    <button class="kebab" style="position:static" onclick="taskMenu(event,'${t.id}')">${I.dots}</button>
+  </div>`;
+}
+function statusBadge(st){
+  const map={offen:'b-open',bearbeitung:'b-prog',erledigt:'b-done'};
+  return `<span class="badge ${map[st]}">${STATUS.find(s=>s.id===st).name}</span>`;
+}
+
+/* ---------- Archiv ---------- */
+function vArchiv(){
+  const list = S.tasks.filter(t=>t.archived);
+  return `
+  <div class="view-head"><div class="view-title">Archiv</div>
+  <div class="view-sub">Archivierte Aufgaben – wiederherstellen oder endgültig löschen.</div></div>
+  ${list.length?`<div class="tlist">${list.map(t=>{
+    const c = customer(t.customerId);
+    return `<div class="trow" style="opacity:.8">
+      <div class="t-main"><h4>${esc(t.title)}</h4><div class="sub">${esc(c?c.name:'')} · archiviert</div></div>
+      ${statusBadge(t.status)}
+      <button class="btn btn-sm" onclick="unarchiveTask('${t.id}')">${I.restore} Wiederherstellen</button>
+      <button class="btn btn-sm btn-danger" onclick="deleteTask('${t.id}')">${I.trash} Löschen</button>
+    </div>`;}).join('')}</div>`
+  : `<div class="empty"><div class="big">🗃️</div><h3>Archiv ist leer</h3>Archivierte Aufgaben landen hier.</div>`}`;
+}
+
+/* ---------- Einstellungen ---------- */
+function vSettings(){
+  return `
+  <div class="view-head"><div class="view-title">Einstellungen</div></div>
+
+  <div class="card-panel">
+    <h2>Mitarbeiter</h2>
+    <div class="hint">Diese Namen stehen bei „Verantwortlich“ und im Änderungsverlauf zur Auswahl.</div>
+    ${S.settings.employees.map((e,i)=>`
+      <div class="emp-row"><span class="avatar" style="width:28px;height:28px;font-size:11px">${initials(e)}</span>
+      <span>${esc(e)}</span>
+      ${S.settings.employees.length>1?`<button class="btn btn-sm btn-danger" onclick="removeEmployee(${i})">${I.trash}</button>`:''}</div>`).join('')}
+    <div class="addline">
+      <input id="newEmp" placeholder="Name des Mitarbeiters" onkeydown="if(event.key==='Enter')addEmployee()">
+      <button class="btn btn-primary" onclick="addEmployee()">${I.plus} Hinzufügen</button>
+    </div>
+  </div>
+
+  <div class="card-panel">
+    <h2>Daten &amp; Synchronisierung</h2>
+    <div class="hint">Alle Daten werden lokal in diesem Browser gespeichert. Für den Wechsel zwischen Handy und Computer: hier exportieren, auf dem anderen Gerät importieren.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-dark" onclick="exportData()">${I.upload} Daten exportieren (JSON)</button>
+      <button class="btn" onclick="byId('importFile').click()">${I.file} Daten importieren</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(this.files[0])">
+    </div>
+  </div>
+
+  <div class="card-panel">
+    <h2>Gefahrenzone</h2>
+    <div class="hint">Alle Kunden, Projekte und Aufgaben unwiderruflich löschen.</div>
+    <button class="btn btn-danger" onclick="confirmDlg('Alles löschen?','Wirklich ALLE Daten (Kunden, Aufgaben, Einstellungen) löschen? Das kann nicht rückgängig gemacht werden.','Ja, alles löschen',()=>{localStorage.removeItem(LS_KEY);S=defaultState();save();render();toast('Alle Daten gelöscht.')})">${I.trash} Alle Daten zurücksetzen</button>
+  </div>`;
+}
+function addEmployee(){
+  const v = byId('newEmp').value.trim();
+  if(!v) return;
+  if(S.settings.employees.includes(v)){ toast('Mitarbeiter existiert bereits.', true); return; }
+  S.settings.employees.push(v); save(); render();
+}
+function removeEmployee(i){
+  const name = S.settings.employees[i];
+  confirmDlg('Mitarbeiter entfernen?', `„${name}“ aus der Liste entfernen? Zugewiesene Aufgaben bleiben erhalten.`, 'Entfernen', ()=>{
+    S.settings.employees.splice(i,1);
+    if(S.settings.currentUser===name) S.settings.currentUser = S.settings.employees[0]||'';
+    save(); render();
+  });
+}
+</script>
+<script>
+/* =================== KUNDEN & PROJEKTE =================== */
+function openCustomerModal(id){
+  const c = id ? customer(id) : null;
+  const color = c?.color || CUST_COLORS[S.customers.length % CUST_COLORS.length];
+  openModal(`
+  <div class="modal medium">
+    <div class="modal-head"><h2>${c?'Kunde bearbeiten':'Neuer Kunde'}</h2><button class="xbtn" onclick="closeModal()">${I.x}</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="fld full"><label>Kundenname *</label><input id="cu_name" value="${esc(c?.name||'')}" placeholder="z. B. REENMA GmbH"></div>
+        <div class="fld"><label>Firma</label><input id="cu_company" value="${esc(c?.company||'')}"></div>
+        <div class="fld"><label>Ansprechpartner</label><input id="cu_contact" value="${esc(c?.contact||'')}"></div>
+        <div class="fld"><label>E-Mail</label><input id="cu_email" type="email" value="${esc(c?.email||'')}"></div>
+        <div class="fld"><label>Telefon</label><input id="cu_phone" value="${esc(c?.phone||'')}"></div>
+        <div class="fld full"><label>Notizen</label><textarea id="cu_notes">${esc(c?.notes||'')}</textarea></div>
+        <div class="fld full"><label>Farbe</label>
+          <div class="color-swatches" id="cu_colors">
+            ${CUST_COLORS.map(col=>`<div class="swatch ${col===color?'sel':''}" data-c="${col}" style="background:${col}"></div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span class="spacer"></span>
+      <button class="btn" onclick="closeModal()">Abbrechen</button>
+      <button class="btn btn-primary" id="cu_save">${c?'Speichern':'Kunde anlegen'}</button>
+    </div>
+  </div>`);
+  let selColor = color;
+  byId('cu_colors').querySelectorAll('.swatch').forEach(sw=>{
+    sw.onclick = ()=>{ byId('cu_colors').querySelector('.sel')?.classList.remove('sel'); sw.classList.add('sel'); selColor = sw.dataset.c; };
+  });
+  byId('cu_save').onclick = ()=>{
+    const name = byId('cu_name').value.trim();
+    if(!name){ toast('Bitte Kundennamen eingeben.', true); return; }
+    if(c){
+      Object.assign(c, {name, company:byId('cu_company').value.trim(), contact:byId('cu_contact').value.trim(),
+        email:byId('cu_email').value.trim(), phone:byId('cu_phone').value.trim(), notes:byId('cu_notes').value.trim(), color:selColor});
+      toast('Kunde gespeichert.');
+    }else{
+      S.customers.push({id:uid(), name, company:byId('cu_company').value.trim(), contact:byId('cu_contact').value.trim(),
+        email:byId('cu_email').value.trim(), phone:byId('cu_phone').value.trim(), notes:byId('cu_notes').value.trim(),
+        color:selColor, archived:false, createdAt:Date.now()});
+      toast('Kunde angelegt.');
+    }
+    save(); closeModal(); render();
+  };
+  setTimeout(()=>byId('cu_name').focus(), 50);
+}
+
+function customerMenu(ev, id){
+  const c = customer(id);
+  openMenu(ev, [
+    {label:'Öffnen', icon:I.eye, fn:()=>go('kunde', id)},
+    {label:'Bearbeiten', icon:I.edit, fn:()=>openCustomerModal(id)},
+    {label:'Projekt hinzufügen', icon:I.folder, fn:()=>openProjectModal(id)},
+    'hr',
+    {label:c.archived?'Wiederherstellen':'Archivieren', icon:c.archived?I.restore:I.archive, fn:()=>{
+      c.archived = !c.archived; save(); render(); toast(c.archived?'Kunde archiviert.':'Kunde wiederhergestellt.');
+    }},
+    {label:'Löschen', icon:I.trash, danger:true, fn:()=>{
+      const n = activeTasks().filter(t=>t.customerId===id).length;
+      confirmDlg('Kunde löschen?', `„${c.name}“ und ${n} zugehörige Aufgabe(n) endgültig löschen?`, 'Endgültig löschen', ()=>{
+        S.tasks = S.tasks.filter(t=>t.customerId!==id);
+        S.projects = S.projects.filter(p=>p.customerId!==id);
+        S.customers = S.customers.filter(x=>x.id!==id);
+        if(UI.view==='kunde' && UI.customerId===id) UI.view='kunden';
+        save(); render(); toast('Kunde gelöscht.');
+      });
+    }}
+  ]);
+}
+
+function openProjectModal(customerId, projectId){
+  const p = projectId ? project(projectId) : null;
+  openModal(`
+  <div class="modal small">
+    <div class="modal-head"><h2>${p?'Projekt bearbeiten':'Neues Projekt'}</h2><button class="xbtn" onclick="closeModal()">${I.x}</button></div>
+    <div class="modal-body">
+      <div class="fld"><label>Projektname *</label><input id="pr_name" value="${esc(p?.name||'')}" placeholder="z. B. REENMA Neubau Weyhe"></div>
+    </div>
+    <div class="modal-foot">
+      ${p?`<button class="btn btn-danger btn-sm" id="pr_del">${I.trash} Löschen</button>`:''}
+      <span class="spacer"></span>
+      <button class="btn" onclick="closeModal()">Abbrechen</button>
+      <button class="btn btn-primary" id="pr_save">Speichern</button>
+    </div>
+  </div>`);
+  byId('pr_save').onclick = ()=>{
+    const name = byId('pr_name').value.trim();
+    if(!name){ toast('Bitte Projektnamen eingeben.', true); return; }
+    if(p){ p.name = name; } else { S.projects.push({id:uid(), customerId, name, archived:false}); }
+    save(); closeModal(); render();
+  };
+  if(p) byId('pr_del').onclick = ()=>{
+    confirmDlg('Projekt löschen?','Aufgaben bleiben erhalten, verlieren aber die Projektzuordnung.','Löschen',()=>{
+      S.tasks.forEach(t=>{ if(t.projectId===projectId) t.projectId=''; });
+      S.projects = S.projects.filter(x=>x.id!==projectId);
+      save(); closeAllModals(); render();
+    });
+  };
+  setTimeout(()=>byId('pr_name').focus(), 50);
+}
+
+/* =================== AUFGABEN-AKTIONEN =================== */
+function newTaskObj(preset){
+  return Object.assign({
+    id:uid(), title:'', desc:'', customerId:'', projectId:'', typ:'',
+    prio:'mittel', status:'offen', labels:[], color:'', assignee:curUser(),
+    deadlineIntern:'', deadlineKunde:'', aufwand:'', links:[], attachments:[],
+    freigabe:'Nicht erforderlich', wiedervorlage:'', recurring:'',
+    checklist:[], comments:[], history:[], archived:false, createdAt:Date.now()
+  }, preset||{});
+}
+
+function toggleDone(id){
+  const t = task(id); if(!t) return;
+  if(t.status==='erledigt'){
+    t.status='offen'; t.completedAt=null;
+    logH(t,'hat die Aufgabe wieder geöffnet');
+  }else{
+    t.status='erledigt'; t.completedAt=Date.now();
+    logH(t,'hat die Aufgabe erledigt');
+    handleRecurring(t);
+    toast('Aufgabe erledigt ✓');
+  }
+  save(); render();
+}
+function shiftDate(iso, recur){
+  if(!iso) return '';
+  const d = new Date(iso+'T00:00:00');
+  if(recur==='woechentlich') d.setDate(d.getDate()+7);
+  else if(recur==='monatlich') d.setMonth(d.getMonth()+1);
+  else if(recur==='quartal') d.setMonth(d.getMonth()+3);
+  else if(recur==='jaehrlich') d.setFullYear(d.getFullYear()+1);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function handleRecurring(t){
+  if(!t.recurring) return;
+  const copy = newTaskObj({
+    title:t.title, desc:t.desc, customerId:t.customerId, projectId:t.projectId, typ:t.typ,
+    prio:t.prio, labels:[...(t.labels||[])], color:t.color, assignee:t.assignee,
+    deadlineIntern: shiftDate(t.deadlineIntern || t.deadlineKunde || todayStr(), t.recurring),
+    deadlineKunde: t.deadlineKunde ? shiftDate(t.deadlineKunde, t.recurring) : '',
+    aufwand:t.aufwand, links:JSON.parse(JSON.stringify(t.links||[])),
+    freigabe:'Nicht erforderlich', recurring:t.recurring,
+    checklist:(t.checklist||[]).map(i=>({id:uid(), text:i.text, done:false}))
+  });
+  logH(copy, 'wurde automatisch als wiederkehrende Aufgabe erstellt');
+  S.tasks.push(copy);
+  toast(`Wiederkehrende Aufgabe neu angelegt (fällig ${fmtDate(copy.deadlineIntern)}).`);
+}
+function duplicateTask(id){
+  const t = task(id); if(!t) return;
+  const copy = JSON.parse(JSON.stringify(t));
+  copy.id = uid(); copy.title = t.title + ' (Kopie)'; copy.createdAt = Date.now();
+  copy.status='offen'; copy.completedAt=null; copy.comments=[]; copy.history=[];
+  copy.checklist = (copy.checklist||[]).map(i=>({id:uid(), text:i.text, done:false}));
+  logH(copy,'hat die Aufgabe dupliziert');
+  S.tasks.push(copy);
+  save(); render(); toast('Aufgabe dupliziert.');
+}
+function archiveTask(id){
+  const t = task(id); if(!t) return;
+  t.archived = true; logH(t,'hat die Aufgabe archiviert');
+  save(); render();
+  toast('Aufgabe archiviert.', false, ()=>{ t.archived=false; save(); render(); });
+}
+function unarchiveTask(id){
+  const t = task(id); if(!t) return;
+  t.archived = false; logH(t,'hat die Aufgabe wiederhergestellt');
+  save(); render(); toast('Aufgabe wiederhergestellt.');
+}
+function deleteTask(id){
+  const t = task(id); if(!t) return;
+  confirmDlg('Aufgabe löschen?', `„${t.title}“ endgültig löschen?`, 'Endgültig löschen', ()=>{
+    S.tasks = S.tasks.filter(x=>x.id!==id);
+    save(); closeAllModals(); render(); toast('Aufgabe gelöscht.');
+  });
+}
+function setStatus(id, st){
+  const t = task(id); if(!t || t.status===st) return;
+  t.status = st;
+  if(st==='erledigt'){ t.completedAt=Date.now(); handleRecurring(t); }
+  logH(t, `hat den Status auf „${STATUS.find(s=>s.id===st).name}“ gesetzt`);
+  save(); render();
+}
+function taskMenu(ev, id){
+  const t = task(id);
+  openMenu(ev, [
+    {label:'Öffnen / Bearbeiten', icon:I.edit, fn:()=>openTaskModal(id)},
+    {label:t.status==='erledigt'?'Wieder öffnen':'Als erledigt abhaken', icon:I.check, fn:()=>toggleDone(id)},
+    {label:'Duplizieren', icon:I.copy, fn:()=>duplicateTask(id)},
+    'hr',
+    {label:'Archivieren', icon:I.archive, fn:()=>archiveTask(id)},
+    {label:'Löschen', icon:I.trash, danger:true, fn:()=>deleteTask(id)}
+  ]);
+}
+
+/* ---------- Drag & Drop ---------- */
+function wireDnD(){
+  document.querySelectorAll('.tcard[draggable]').forEach(card=>{
+    card.addEventListener('dragstart', e=>{
+      e.dataTransfer.setData('text/plain', card.dataset.tid);
+      card.classList.add('dragging');
+    });
+    card.addEventListener('dragend', ()=>card.classList.remove('dragging'));
+  });
+  document.querySelectorAll('.kcol').forEach(col=>{
+    col.addEventListener('dragover', e=>{ e.preventDefault(); col.classList.add('dragover'); });
+    col.addEventListener('dragleave', ()=>col.classList.remove('dragover'));
+    col.addEventListener('drop', e=>{
+      e.preventDefault(); col.classList.remove('dragover');
+      const id = e.dataTransfer.getData('text/plain');
+      if(id) setStatus(id, col.dataset.status);
+    });
+  });
+}
+
+/* =================== AUFGABEN-MODAL =================== */
+let M = null; // Arbeitskopie der Aufgabe im Modal
+let mIsNew = false;
+
+function openTaskModal(id, preset){
+  closeMenu();
+  const existing = id ? task(id) : null;
+  mIsNew = !existing;
+  M = existing ? JSON.parse(JSON.stringify(existing)) : newTaskObj(preset);
+  renderTaskModal();
+}
+
+function renderTaskModal(keepScroll){
+  const t = M;
+  const projs = S.projects.filter(p=>p.customerId===t.customerId && !p.archived);
+  const prevOv = byId('modalRoot').lastElementChild;
+  const scrollPos = keepScroll && prevOv ? prevOv.querySelector('.modal-body')?.scrollTop : 0;
+  if(prevOv) prevOv.remove();
+  openModal(`
+  <div class="modal">
+    <div class="modal-head">
+      <h2>${mIsNew?'Neue Aufgabe':'Aufgabe bearbeiten'}</h2>
+      ${!mIsNew?`<button class="btn btn-sm ${t.status==='erledigt'?'':'btn-ghost'}" style="${t.status==='erledigt'?'background:var(--green-soft);color:var(--green)':''}" onclick="mToggleDone()">${I.check} ${t.status==='erledigt'?'Erledigt':'Abhaken'}</button>`:''}
+      <button class="xbtn" onclick="closeModal()">${I.x}</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="fld full"><label>Aufgabe / Titel *</label>
+          <input id="m_title" value="${esc(t.title)}" placeholder="z. B. Startseite REENMA überarbeiten" oninput="M.title=this.value"></div>
+        <div class="fld full"><label>Beschreibung</label>
+          <textarea id="m_desc" placeholder="Details zur Aufgabe …" oninput="M.desc=this.value">${esc(t.desc)}</textarea></div>
+
+        <div class="fld"><label>Kunde</label>
+          <select onchange="M.customerId=this.value;M.projectId='';renderTaskModal(true)">
+            <option value="">– Kein Kunde –</option>
+            ${S.customers.filter(c=>!c.archived||c.id===t.customerId).map(c=>`<option value="${c.id}" ${t.customerId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}
+          </select></div>
+        <div class="fld"><label>Projekt</label>
+          <select onchange="M.projectId=this.value" ${!t.customerId?'disabled':''}>
+            <option value="">– Kein Projekt –</option>
+            ${projs.map(p=>`<option value="${p.id}" ${t.projectId===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}
+          </select></div>
+
+        <div class="fld"><label>Aufgabentyp</label>
+          <select onchange="M.typ=this.value">
+            <option value="">– Typ wählen –</option>
+            ${TASK_TYPES.map(x=>`<option ${t.typ===x?'selected':''}>${x}</option>`).join('')}
+          </select></div>
+        <div class="fld"><label>Verantwortlich</label>
+          <select onchange="M.assignee=this.value">
+            <option value="">– Niemand –</option>
+            ${S.settings.employees.map(e=>`<option ${t.assignee===e?'selected':''}>${esc(e)}</option>`).join('')}
+          </select></div>
+
+        <div class="fld"><label>Priorität</label>
+          <select onchange="M.prio=this.value">
+            ${PRIORITIES.map(p=>`<option ${t.prio===p?'selected':''}>${p}</option>`).join('')}
+          </select></div>
+        <div class="fld"><label>Status</label>
+          <select onchange="M.status=this.value">
+            ${STATUS.map(s=>`<option value="${s.id}" ${t.status===s.id?'selected':''}>${s.name}</option>`).join('')}
+          </select></div>
+
+        <div class="fld"><label>Interne Deadline</label>
+          <input type="date" value="${t.deadlineIntern}" onchange="M.deadlineIntern=this.value"></div>
+        <div class="fld"><label>Kunden-Deadline</label>
+          <input type="date" value="${t.deadlineKunde}" onchange="M.deadlineKunde=this.value"></div>
+
+        <div class="fld"><label>Arbeitsaufwand (Stunden)</label>
+          <input type="number" min="0" step="0.5" value="${t.aufwand}" onchange="M.aufwand=this.value"></div>
+        <div class="fld"><label>Freigabestatus Kunde</label>
+          <select onchange="M.freigabe=this.value">
+            ${FREIGABE.map(f=>`<option ${t.freigabe===f?'selected':''}>${f}</option>`).join('')}
+          </select></div>
+
+        <div class="fld"><label>Wiedervorlage am</label>
+          <input type="date" value="${t.wiedervorlage}" onchange="M.wiedervorlage=this.value"></div>
+        <div class="fld"><label>Wiederkehrend</label>
+          <select onchange="M.recurring=this.value">
+            ${RECUR.map(r=>`<option value="${r.id}" ${t.recurring===r.id?'selected':''}>${r.name}</option>`).join('')}
+          </select></div>
+
+        <div class="fld full"><label>Labels (mit Komma trennen)</label>
+          <input value="${esc((t.labels||[]).join(', '))}" placeholder="z. B. Feedback, Warten auf Kunde"
+            onchange="M.labels=this.value.split(',').map(s=>s.trim()).filter(Boolean)"></div>
+
+        <div class="fld full"><label>Farbige Markierung</label>
+          <div class="color-swatches">
+            ${CARD_COLORS.map(col=>`<div class="swatch ${col===(t.color||'')?'sel':''} ${col?'':'none'}" style="${col?`background:${col}`:''}" title="${col||'Keine'}"
+              onclick="M.color='${col}';renderTaskModal(true)"></div>`).join('')}
+          </div></div>
+      </div>
+
+      <div class="subsection">
+        <h3>${I.check} Checkliste / Unteraufgaben ${chkProgress(t)}</h3>
+        <div id="m_check">${(t.checklist||[]).map((i,ix)=>`
+          <div class="checklist-item ${i.done?'done':''}">
+            <input type="checkbox" ${i.done?'checked':''} style="width:16px;height:16px;accent-color:var(--green)" onchange="M.checklist[${ix}].done=this.checked;renderTaskModal(true)">
+            <span>${esc(i.text)}</span>
+            <button class="rm" onclick="M.checklist.splice(${ix},1);renderTaskModal(true)">${I.x}</button>
+          </div>`).join('')}</div>
+        <div class="addline">
+          <input id="m_newcheck" placeholder="Neuer Punkt (z. B. Texte, Bilder, mobile Ansicht …)" onkeydown="if(event.key==='Enter'){addCheckItem()}">
+          <button class="btn btn-sm" onclick="addCheckItem()">${I.plus}</button>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3>${I.paper} Anhänge &amp; Bilder <span class="spacer"></span>
+          <button class="btn btn-sm" onclick="byId('m_file').click()">${I.upload} Datei wählen</button>
+          <input type="file" id="m_file" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.zip" style="display:none" onchange="addAttachments(this.files)">
+        </h3>
+        <div class="att-grid">${(t.attachments||[]).map((a,ix)=>`
+          <div class="att">
+            <div class="thumb" onclick="openAttachment(${ix})">${a.dataUrl && a.type.startsWith('image')?`<img src="${a.dataUrl}" alt="">`:I.file}</div>
+            <div class="nm" title="${esc(a.name)}">${esc(a.name)}</div>
+            <button class="rm" onclick="M.attachments.splice(${ix},1);renderTaskModal(true)">${I.x}</button>
+          </div>`).join('') || '<span style="color:var(--grey);font-size:12.5px">Noch keine Anhänge. Bilder werden als Vorschau angezeigt.</span>'}</div>
+      </div>
+
+      <div class="subsection">
+        <h3>${I.link} Links (Google Drive &amp; Co.)</h3>
+        ${(t.links||[]).map((l,ix)=>`
+          <div class="linkrow">${I.link}<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title||l.url)}</a>
+          <button class="rm" style="background:none;border:none;color:var(--light);cursor:pointer" onclick="M.links.splice(${ix},1);renderTaskModal(true)">${I.x}</button></div>`).join('')}
+        <div class="addline">
+          <input id="m_newlink" placeholder="https://drive.google.com/…" onkeydown="if(event.key==='Enter'){addLink()}">
+          <button class="btn btn-sm" onclick="addLink()">${I.plus}</button>
+        </div>
+      </div>
+
+      ${!mIsNew?`
+      <div class="subsection">
+        <h3>${I.comment} Kommentare (${(t.comments||[]).length})</h3>
+        ${(t.comments||[]).map(cm=>`
+          <div class="comment">
+            <span class="avatar">${initials(cm.author)}</span>
+            <div class="bubble"><div class="who">${esc(cm.author)}<span class="when">${fmtDateTime(cm.at)}</span></div>${esc(cm.text)}</div>
+          </div>`).join('') || '<span style="color:var(--grey);font-size:12.5px">Noch keine Kommentare.</span>'}
+        <div class="addline">
+          <input id="m_newcomment" placeholder="Kommentar schreiben … (als ${esc(curUser())})" onkeydown="if(event.key==='Enter'){addComment()}">
+          <button class="btn btn-sm btn-primary" onclick="addComment()">Senden</button>
+        </div>
+      </div>
+      <div class="subsection">
+        <h3>${I.clock} Verlauf</h3>
+        ${(t.history||[]).slice(0,12).map(h=>`
+          <div class="histrow"><span class="when">${fmtDateTime(h.at)}</span><div><b>${esc(h.user)}</b> ${esc(h.text)}</div></div>`).join('') || '<span style="color:var(--grey);font-size:12.5px">Noch kein Verlauf.</span>'}
+      </div>`:''}
+    </div>
+    <div class="modal-foot">
+      ${!mIsNew?`
+        <button class="btn btn-sm" onclick="duplicateTask('${t.id}');closeModal()">${I.copy} Duplizieren</button>
+        <button class="btn btn-sm" onclick="archiveTask('${t.id}');closeModal()">${I.archive} Archivieren</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteTask('${t.id}')">${I.trash} Löschen</button>`:''}
+      <span class="spacer"></span>
+      <button class="btn" onclick="closeModal()">Abbrechen</button>
+      <button class="btn btn-primary" onclick="saveTaskModal()">${mIsNew?'Aufgabe anlegen':'Speichern'}</button>
+    </div>
+  </div>`);
+  if(scrollPos){ const mb = byId('modalRoot').lastElementChild.querySelector('.modal-body'); if(mb) mb.scrollTop = scrollPos; }
+}
+function chkProgress(t){
+  const tot=(t.checklist||[]).length;
+  if(!tot) return '';
+  const done=(t.checklist||[]).filter(i=>i.done).length;
+  return `<span class="badge ${done===tot?'b-done':'b-open'}">${done}/${tot}</span>`;
+}
+function addCheckItem(){
+  const v = byId('m_newcheck').value.trim();
+  if(!v) return;
+  M.checklist = M.checklist||[];
+  v.split(',').map(s=>s.trim()).filter(Boolean).forEach(text=>M.checklist.push({id:uid(), text, done:false}));
+  renderTaskModal(true);
+  setTimeout(()=>byId('m_newcheck')?.focus(),30);
+}
+function addLink(){
+  const v = byId('m_newlink').value.trim();
+  if(!v) return;
+  const url = /^https?:\/\//i.test(v) ? v : 'https://'+v;
+  let title = url;
+  try{ const u=new URL(url); title = u.hostname.replace('www.','') + (u.pathname!=='/'?' …':''); }catch(e){}
+  M.links = M.links||[];
+  M.links.push({title, url});
+  renderTaskModal(true);
+}
+function addAttachments(files){
+  if(!files || !files.length) return;
+  const MAX = 1.5*1024*1024;
+  [...files].forEach(f=>{
+    if(f.size > MAX && !f.type.startsWith('image')){
+      toast(`„${f.name}“ ist zu groß (max. 1,5 MB). Nutze stattdessen einen Drive-Link.`, true);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = e=>{
+      let dataUrl = e.target.result;
+      const push = url=>{
+        M.attachments = M.attachments||[];
+        M.attachments.push({id:uid(), name:f.name, type:f.type, dataUrl:url});
+        renderTaskModal(true);
+      };
+      if(f.type.startsWith('image')){
+        // Bilder verkleinern, damit localStorage nicht platzt
+        const img = new Image();
+        img.onload = ()=>{
+          const maxW = 1280;
+          const scale = Math.min(1, maxW/img.width);
+          const cv = document.createElement('canvas');
+          cv.width = Math.round(img.width*scale); cv.height = Math.round(img.height*scale);
+          cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+          push(cv.toDataURL('image/jpeg', .8));
+        };
+        img.onerror = ()=>push(dataUrl);
+        img.src = dataUrl;
+      }else{
+        push(dataUrl);
+      }
+    };
+    reader.readAsDataURL(f);
+  });
+}
+function openAttachment(ix){
+  const a = M.attachments[ix];
+  if(!a || !a.dataUrl) return;
+  const w = window.open('about:blank');
+  if(a.type.startsWith('image')){
+    w.document.write(`<title>${esc(a.name)}</title><body style="margin:0;background:#111;display:grid;place-items:center;min-height:100vh"><img src="${a.dataUrl}" style="max-width:100%;max-height:100vh"></body>`);
+  }else{
+    const link = w.document.createElement('a');
+    link.href = a.dataUrl; link.download = a.name; link.textContent = 'Download: '+a.name;
+    w.document.body.appendChild(link); link.click();
+  }
+}
+function addComment(){
+  const v = byId('m_newcomment').value.trim();
+  if(!v) return;
+  M.comments = M.comments||[];
+  M.comments.push({id:uid(), author:curUser(), text:v, at:Date.now()});
+  const orig = task(M.id);
+  if(orig){ orig.comments = JSON.parse(JSON.stringify(M.comments)); logH(orig,'hat einen Kommentar geschrieben'); M.history = JSON.parse(JSON.stringify(orig.history)); save(); }
+  renderTaskModal(true);
+}
+function mToggleDone(){
+  M.status = M.status==='erledigt' ? 'offen' : 'erledigt';
+  renderTaskModal(true);
+}
+function saveTaskModal(){
+  if(!M.title.trim()){ toast('Bitte einen Titel eingeben.', true); return; }
+  if(mIsNew){
+    logH(M,'hat die Aufgabe erstellt');
+    if(M.status==='erledigt'){ M.completedAt=Date.now(); }
+    S.tasks.push(M);
+    toast('Aufgabe angelegt.');
+  }else{
+    const orig = task(M.id);
+    if(orig){
+      const changes = [];
+      if(orig.title!==M.title) changes.push('Titel');
+      if(orig.desc!==M.desc) changes.push('Beschreibung');
+      if(orig.status!==M.status) changes.push(`Status → ${STATUS.find(s=>s.id===M.status).name}`);
+      if(orig.prio!==M.prio) changes.push(`Priorität → ${M.prio}`);
+      if(orig.assignee!==M.assignee) changes.push(`Verantwortlich → ${M.assignee||'niemand'}`);
+      if(orig.deadlineIntern!==M.deadlineIntern) changes.push('interne Deadline');
+      if(orig.deadlineKunde!==M.deadlineKunde) changes.push('Kunden-Deadline');
+      if(orig.freigabe!==M.freigabe) changes.push(`Freigabe → ${M.freigabe}`);
+      if(JSON.stringify(orig.checklist)!==JSON.stringify(M.checklist)) changes.push('Checkliste');
+      if((orig.attachments||[]).length!==(M.attachments||[]).length) changes.push('Anhänge');
+      const wasDone = orig.status==='erledigt', isDone = M.status==='erledigt';
+      Object.keys(M).forEach(k=>{ orig[k]=M[k]; });
+      if(changes.length) logH(orig, 'hat geändert: '+changes.join(', '));
+      if(!wasDone && isDone){ orig.completedAt=Date.now(); handleRecurring(orig); }
+      toast('Aufgabe gespeichert.');
+    }
+  }
+  save(); closeModal(); render();
+}
+</script>
+<script>
+/* =================== KALENDER =================== */
+const MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+function vKalender(){
+  const y = UI.calY, m = UI.calM;
+  const first = new Date(y, m, 1);
+  let startDow = (first.getDay()+6)%7; // Montag=0
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+  const prevDays = new Date(y, m, 0).getDate();
+  const cells = [];
+  for(let i=startDow-1;i>=0;i--) cells.push({d:prevDays-i, other:true, date:isoDate(m===0?y-1:y, m===0?11:m-1, prevDays-i)});
+  for(let d=1;d<=daysInMonth;d++) cells.push({d, other:false, date:isoDate(y,m,d)});
+  while(cells.length%7!==0){ const n=cells.length-(startDow+daysInMonth)+1; cells.push({d:n, other:true, date:isoDate(m===11?y+1:y, m===11?0:m+1, n)}); }
+
+  // Events sammeln
+  const evByDate = {};
+  activeTasks().forEach(t=>{
+    const add=(date, kind)=>{ if(!date) return; (evByDate[date]=evByDate[date]||[]).push({t, kind}); };
+    add(t.deadlineIntern,'intern');
+    add(t.deadlineKunde,'kunde');
+    add(t.wiedervorlage,'wv');
+  });
+  const today = todayStr();
+
+  return `
+  <div class="view-head">
+    <div class="view-title">Kalender</div>
+    <span class="spacer"></span>
+    <div class="cal-nav">
+      <button class="btn btn-sm" onclick="calShift(-1)">‹</button>
+      <b>${MONTHS[m]} ${y}</b>
+      <button class="btn btn-sm" onclick="calShift(1)">›</button>
+      <button class="btn btn-sm btn-ghost" onclick="UI.calY=new Date().getFullYear();UI.calM=new Date().getMonth();render()">Heute</button>
+    </div>
+  </div>
+  <div class="cal-grid">
+    ${['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>`<div class="cal-dow">${d}</div>`).join('')}
+    ${cells.map(c=>{
+      const evs = (evByDate[c.date]||[]);
+      const shown = evs.slice(0,3);
+      return `<div class="cal-day ${c.other?'other':''} ${c.date===today?'today':''}">
+        <div class="dnum"><span>${c.d}</span>${evs.length?`<span class="badge" style="padding:0 6px;font-size:10px">${evs.length}</span>`:''}</div>
+        ${shown.map(ev=>calEv(ev)).join('')}
+        ${evs.length>3?`<span class="cal-more" onclick='dayModal("${c.date}")'>+${evs.length-3} weitere</span>`:''}
+      </div>`;
+    }).join('')}
+  </div>
+  <div class="cal-legend">
+    <span><i style="background:var(--orange)"></i>Interne Deadline</span>
+    <span><i style="background:var(--dark)"></i>Kunden-Deadline</span>
+    <span><i style="background:#fff;border:1.5px dashed var(--blue)"></i>Wiedervorlage</span>
+    <span><i style="background:var(--red)"></i>Überfällig</span>
+    <span><i style="background:var(--green)"></i>Erledigt</span>
+  </div>`;
+}
+function isoDate(y,m,d){ return y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'); }
+function calShift(dir){
+  UI.calM += dir;
+  if(UI.calM<0){ UI.calM=11; UI.calY--; }
+  if(UI.calM>11){ UI.calM=0; UI.calY++; }
+  render();
+}
+function calEv(ev){
+  const {t, kind} = ev;
+  let cls = kind==='intern'?'ev-intern':kind==='kunde'?'ev-kunde':'ev-wv';
+  if(t.status==='erledigt') cls='ev-done';
+  else if(kind!=='wv'){
+    const date = kind==='intern'?t.deadlineIntern:t.deadlineKunde;
+    if(daysDiff(date)<0) cls='ev-over';
+  }
+  const c = customer(t.customerId);
+  const pfx = kind==='wv'?'WV: ':'';
+  return `<span class="cal-ev ${cls}" title="${esc(t.title)}${c?' · '+esc(c.name):''}${kind==='kunde'?' (Kunden-Deadline)':kind==='intern'?' (intern)':' (Wiedervorlage)'}"
+    onclick="openTaskModal('${t.id}')">${pfx}${esc(t.title)}</span>`;
+}
+function dayModal(date){
+  const evs = [];
+  activeTasks().forEach(t=>{
+    if(t.deadlineIntern===date) evs.push({t,kind:'intern'});
+    if(t.deadlineKunde===date) evs.push({t,kind:'kunde'});
+    if(t.wiedervorlage===date) evs.push({t,kind:'wv'});
+  });
+  openModal(`
+  <div class="modal small">
+    <div class="modal-head"><h2>${fmtDate(date)}</h2><button class="xbtn" onclick="closeModal()">${I.x}</button></div>
+    <div class="modal-body">
+      ${evs.map(ev=>`<div class="linkrow" style="cursor:pointer" onclick="closeModal();openTaskModal('${ev.t.id}')">
+        ${I.clock}<a>${esc(ev.t.title)}</a>
+        <span class="badge ${ev.kind==='intern'?'b-orange':ev.kind==='kunde'?'b-open':'b-label'}">${ev.kind==='intern'?'Intern':ev.kind==='kunde'?'Kunde':'Wiedervorlage'}</span>
+      </div>`).join('')}
+    </div>
+  </div>`);
+}
+
+/* =================== BENACHRICHTIGUNGEN =================== */
+function computeNotifs(){
+  const out = [];
+  activeTasks().forEach(t=>{
+    if(t.status==='erledigt') return;
+    [['deadlineIntern','Interne Deadline'],['deadlineKunde','Kunden-Deadline']].forEach(([k,lbl])=>{
+      const d = t[k]; if(!d) return;
+      const diff = daysDiff(d);
+      if(diff<0) out.push({t, kind:'over', title:t.title, text:`${lbl} seit ${Math.abs(diff)} Tag(en) überfällig (${fmtDate(d)})`, sort:diff});
+      else if(diff===0) out.push({t, kind:'today', title:t.title, text:`${lbl}: heute fällig!`, sort:diff});
+      else if(diff<=3) out.push({t, kind:'soon', title:t.title, text:`${lbl} in ${diff} Tag(en) (${fmtDate(d)})`, sort:diff});
+    });
+    if(t.wiedervorlage && daysDiff(t.wiedervorlage)<=0)
+      out.push({t, kind:'wv', title:t.title, text:`Wiedervorlage: ${fmtDate(t.wiedervorlage)}`, sort:daysDiff(t.wiedervorlage)});
+  });
+  return out.sort((a,b)=>a.sort-b.sort);
+}
+function renderNotifBadge(){
+  const n = computeNotifs().length;
+  const dot = byId('notifDot');
+  dot.style.display = n?'grid':'none';
+  dot.textContent = n>99?'99+':n;
+}
+function toggleNotifs(ev){
+  ev.stopPropagation();
+  const exist = document.querySelector('.notif-panel');
+  if(exist){ exist.remove(); return; }
+  const list = computeNotifs();
+  const p = document.createElement('div');
+  p.className='notif-panel';
+  p.innerHTML = `
+    <div class="notif-head">${I.bell}&nbsp; Benachrichtigungen <span style="flex:1"></span><span class="badge b-orange">${list.length}</span></div>
+    <div class="notif-list">
+      ${list.length?list.map((n,i)=>`
+        <div class="notif" data-tid="${n.t.id}">
+          <span class="ic" style="background:${n.kind==='over'?'var(--red-soft)':n.kind==='wv'?'#e8f0f8':'var(--orange-soft)'};color:${n.kind==='over'?'var(--red)':n.kind==='wv'?'var(--blue)':'var(--orange)'}">${n.kind==='wv'?I.bell:I.clock}</span>
+          <div><b>${esc(n.title)}</b><span>${esc(n.text)}</span></div>
+        </div>`).join(''):`<div class="empty"><div class="big">🔕</div><h3>Alles ruhig</h3>Keine fälligen oder überfälligen Aufgaben.</div>`}
+    </div>`;
+  document.body.appendChild(p);
+  p.querySelectorAll('.notif').forEach(el=>{
+    el.onclick = ()=>{ p.remove(); openTaskModal(el.dataset.tid); };
+  });
+  setTimeout(()=>document.addEventListener('click', function h(e){
+    if(!p.contains(e.target)){ p.remove(); document.removeEventListener('click',h); }
+  }));
+}
+
+/* =================== BAUSTEINE =================== */
+function openBausteinModal(customerId){
+  const sel = new Set();
+  const ov = openModal(`
+  <div class="modal">
+    <div class="modal-head"><h2>${I.puzzle}&nbsp; Bausteine hinzufügen</h2><button class="xbtn" onclick="closeModal()">${I.x}</button></div>
+    <div class="modal-body">
+      <p style="color:var(--grey);font-size:13px;margin-bottom:14px">Leistungen aus dem PlanVision3D-Angebot als fertige Aufgaben (inkl. Checkliste) anlegen.</p>
+      <div class="form-grid" style="margin-bottom:16px">
+        <div class="fld"><label>Kunde</label>
+          <select id="bs_cust">
+            <option value="">– Kunde wählen –</option>
+            ${S.customers.filter(c=>!c.archived).map(c=>`<option value="${c.id}" ${customerId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}
+          </select></div>
+        <div class="fld"><label>Interne Deadline (optional)</label><input type="date" id="bs_deadline"></div>
+      </div>
+      ${[...new Set(BAUSTEINE.map(b=>b.cat))].map(cat=>`
+        <div class="bstn-cat"><h3>${esc(cat)}</h3>
+        ${BAUSTEINE.map((b,ix)=>b.cat!==cat?'':`
+          <label class="bstn" data-ix="${ix}">
+            <input type="checkbox">
+            <div style="flex:1"><b>${esc(b.name)}</b><span>${esc(b.desc)} · Typ: ${b.typ}</span></div>
+          </label>`).join('')}
+        </div>`).join('')}
+    </div>
+    <div class="modal-foot">
+      <span class="spacer"></span>
+      <button class="btn" onclick="closeModal()">Abbrechen</button>
+      <button class="btn btn-primary" id="bs_add">Aufgaben anlegen (<span id="bs_cnt">0</span>)</button>
+    </div>
+  </div>`);
+  ov.querySelectorAll('.bstn').forEach(el=>{
+    el.querySelector('input').addEventListener('change', e=>{
+      const ix = +el.dataset.ix;
+      if(e.target.checked){ sel.add(ix); el.classList.add('sel'); } else { sel.delete(ix); el.classList.remove('sel'); }
+      byId('bs_cnt').textContent = sel.size;
+    });
+  });
+  byId('bs_add').onclick = ()=>{
+    if(!sel.size){ toast('Bitte mindestens einen Baustein wählen.', true); return; }
+    const custId = byId('bs_cust').value;
+    const dl = byId('bs_deadline').value;
+    sel.forEach(ix=>{
+      const b = BAUSTEINE[ix];
+      const t = newTaskObj({
+        title:b.name, desc:b.desc, customerId:custId, typ:b.typ, deadlineIntern:dl,
+        labels:[b.cat], checklist:b.check.map(c=>({id:uid(), text:c, done:false}))
+      });
+      logH(t, 'hat die Aufgabe aus Baustein „'+b.name+'“ erstellt');
+      S.tasks.push(t);
+    });
+    save(); closeModal();
+    if(custId){ go('kunde', custId); } else { go('tasks'); }
+    toast(sel.size+' Aufgabe(n) aus Bausteinen angelegt.');
+  };
+}
+</script>
+<script>
+/* =================== PDF-IMPORT (Angebots-PDF) =================== */
+function openPdfImport(customerId){
+  openModal(`
+  <div class="modal medium">
+    <div class="modal-head"><h2>${I.pdf}&nbsp; Angebots-PDF importieren</h2><button class="xbtn" onclick="closeModal()">${I.x}</button></div>
+    <div class="modal-body">
+      <p style="color:var(--grey);font-size:13px;margin-bottom:14px">
+        Lade ein PlanVision3D-Angebot (PDF) hoch – die Leistungsübersicht wird automatisch erkannt und daraus werden Aufgaben erstellt.</p>
+      <div class="dropzone" id="pdfDrop" onclick="byId('pdfFile').click()">
+        ${I.upload}<br><b>PDF hier ablegen</b> oder klicken zum Auswählen
+        <input type="file" id="pdfFile" accept=".pdf,application/pdf" style="display:none">
+      </div>
+      <div id="pdfStatus" style="margin-top:12px;color:var(--grey);font-size:13px"></div>
+    </div>
+  </div>`);
+  const drop = byId('pdfDrop');
+  drop.addEventListener('dragover', e=>{ e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', ()=>drop.classList.remove('over'));
+  drop.addEventListener('drop', e=>{
+    e.preventDefault(); drop.classList.remove('over');
+    const f = e.dataTransfer.files[0];
+    if(f) parsePdf(f, customerId);
+  });
+  byId('pdfFile').addEventListener('change', e=>{
+    if(e.target.files[0]) parsePdf(e.target.files[0], customerId);
+  });
+}
+
+async function parsePdf(file, customerId){
+  const st = byId('pdfStatus');
+  if(!window.pdfjsLib){ st.innerHTML = '<span style="color:var(--red)">PDF-Bibliothek konnte nicht geladen werden (Internetverbindung prüfen).</span>'; return; }
+  st.textContent = 'PDF wird gelesen …';
+  try{
+    const buf = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({data:buf}).promise;
+    let lines = [];
+    for(let p=1;p<=pdf.numPages;p++){
+      const page = await pdf.getPage(p);
+      const tc = await page.getTextContent();
+      // Items nach Y gruppieren (Zeilen), dann nach X sortieren
+      const rows = {};
+      tc.items.forEach(it=>{
+        if(!it.str || !it.str.trim()) return;
+        const y = Math.round(it.transform[5]/3)*3;
+        (rows[y]=rows[y]||[]).push({x:it.transform[4], s:it.str});
+      });
+      const ys = Object.keys(rows).map(Number).sort((a,b)=>b-a);
+      ys.forEach(y=>{
+        const line = rows[y].sort((a,b)=>a.x-b.x).map(i=>i.s).join(' ').replace(/\s+/g,' ').trim();
+        if(line) lines.push(line);
+      });
+      lines.push('###PAGE###');
+    }
+    const result = extractPositions(lines);
+    if(!result.positions.length){
+      st.innerHTML = '<span style="color:var(--red)">Keine Leistungspositionen erkannt. Ist das ein PlanVision3D-Angebot mit Leistungsübersicht?</span>';
+      return;
+    }
+    showPdfPositions(result, customerId, file.name);
+  }catch(err){
+    console.error(err);
+    st.innerHTML = '<span style="color:var(--red)">PDF konnte nicht gelesen werden: '+esc(err.message||err)+'</span>';
+  }
+}
+
+function extractPositions(lines){
+  const positions = [];
+  let angebotsNr = '', firma = '';
+  const priceRe = /([\d.]+,\d{2})\s*€/;
+  const isNumLine = s => /^\d{1,2}$/.test(s);                       // "01"
+  const isPriceLine = s => /^\d{1,2}?\s*[\d.]*\d,\d{2}\s*€$/.test(s) || /^\d{1,2}\s+[\d.]*\d,\d{2}\s*€$/.test(s); // "1.882,50 €" oder "02 630,00 €"
+  const CATS = /^(Medien|Digitale Präsenz|Praesentation|Präsentation|Offline Marketing|Videoproduktion|Online-Marketing|Extras|Verwaltung|Digitale Praesenz)\s*·/i;
+  const skipTitles = /^(Leistungsübersicht|Leistungen|Angebot|Projektübersicht|Fortsetzung|Alle ausgewählten|Fortsetzung der|Seite\b|Nr\.|PlanVision3D)/i;
+
+  for(let i=0;i<lines.length;i++){
+    const ln = lines[i];
+    const nrM = ln.match(/Angebotsnummer:?\s*([A-Z]{2}-[\d/]+)/i) || ln.match(/Nr\.\s*([A-Z]{2}-[\d/]+)/i);
+    if(nrM && !angebotsNr) angebotsNr = nrM[1];
+    const fM = ln.match(/^FIRMENNAME\s+(.{2,60})$/i);
+    if(fM && !firma){
+      const v = fM[1].trim();
+      if(v!=='-' && !/^(ANSPRECHPARTNER|ADRESSE|PLZ|ORT|TELEFON|RECHNUNGSMAIL|E-?MAIL)\b/i.test(v)) firma = v;
+    }
+
+    // Beschreibungszeile gefunden (z. B. "Medien · 1× Vogelperspektive …") →
+    // Titel & Preis stehen in den Zeilen direkt darüber.
+    const isDesc = CATS.test(ln) || (ln.includes(' · ') && !/^Nr\./i.test(ln) && !/Seite \d/.test(ln) && !priceRe.test(ln.split('·')[0]) && !skipTitles.test(ln));
+    if(!isDesc) continue;
+
+    let title = '', price = '';
+    for(let j=i-1; j>=Math.max(0,i-5); j--){
+      const up = lines[j];
+      if(up==='###PAGE###') break;
+      if(isNumLine(up)) continue;
+      if(isPriceLine(up) || (priceRe.test(up) && up.length<20)){
+        if(!price){ const pM = up.match(priceRe); if(pM) price = pM[1]; }
+        continue;
+      }
+      if(skipTitles.test(up) || CATS.test(up) || up.includes(' · ')) break;
+      title = up.replace(/^\d{1,2}\s+/,'').replace(priceRe,'').replace('€','').trim();
+      break;
+    }
+    if(title && title.length>1){
+      positions.push({title, desc:ln.trim(), price});
+    }
+  }
+  // Duplikate raus (falls Übersicht + Detailseiten dieselben Positionen listen)
+  const seen = new Set();
+  const uniq = positions.filter(p=>{
+    const k = p.title.toLowerCase();
+    if(seen.has(k)) return false;
+    seen.add(k); return true;
+  });
+  return {positions:uniq, angebotsNr, firma};
+}
+
+function showPdfPositions(result, customerId, fileName){
+  closeModal();
+  const {positions, angebotsNr, firma} = result;
+  const catOf = title=>{
+    const b = BAUSTEINE.find(b=> title.toLowerCase().includes(b.name.toLowerCase().slice(0,10)) || b.name.toLowerCase().includes(title.toLowerCase().slice(0,10)));
+    return b || null;
+  };
+  openModal(`
+  <div class="modal">
+    <div class="modal-head"><h2>${positions.length} Leistungen erkannt ${angebotsNr?`<span class="badge b-orange" style="margin-left:8px">${esc(angebotsNr)}</span>`:''}</h2>
+    <button class="xbtn" onclick="closeModal()">${I.x}</button></div>
+    <div class="modal-body">
+      <div class="form-grid" style="margin-bottom:14px">
+        <div class="fld"><label>Aufgaben anlegen für Kunde</label>
+          <select id="pi_cust">
+            <option value="__new__">＋ Neuen Kunden anlegen${firma?` („${esc(firma)}“)`:''}</option>
+            ${S.customers.filter(c=>!c.archived).map(c=>`<option value="${c.id}" ${customerId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}
+          </select></div>
+        <div class="fld"><label>Neuer Kundenname</label>
+          <input id="pi_newname" value="${esc(firma || (angebotsNr?'Kunde '+angebotsNr:''))}" placeholder="Kundenname"></div>
+      </div>
+      <p style="color:var(--grey);font-size:12.5px;margin-bottom:10px">Wähle die Leistungen, die als Aufgaben angelegt werden sollen – Checklisten aus passenden Bausteinen werden automatisch ergänzt.</p>
+      <div id="pi_list">
+      ${positions.map((p,ix)=>`
+        <label class="pdf-pos sel" data-ix="${ix}">
+          <input type="checkbox" checked>
+          <div style="flex:1"><b>${esc(p.title)}</b>${p.desc?`<span>${esc(p.desc)}</span>`:''}</div>
+          ${p.price?`<span class="price">${esc(p.price)} €</span>`:''}
+        </label>`).join('')}
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span class="spacer"></span>
+      <button class="btn" onclick="closeModal()">Abbrechen</button>
+      <button class="btn btn-primary" id="pi_create">Aufgaben erstellen</button>
+    </div>
+  </div>`);
+  const selSet = new Set(positions.map((_,ix)=>ix));
+  document.querySelectorAll('#pi_list .pdf-pos').forEach(el=>{
+    el.querySelector('input').addEventListener('change', e=>{
+      const ix = +el.dataset.ix;
+      if(e.target.checked){ selSet.add(ix); el.classList.add('sel'); } else { selSet.delete(ix); el.classList.remove('sel'); }
+    });
+  });
+  const custSel = byId('pi_cust');
+  const nameFld = byId('pi_newname');
+  const syncName = ()=>{ nameFld.parentElement.style.display = custSel.value==='__new__' ? '' : 'none'; };
+  custSel.addEventListener('change', syncName); syncName();
+
+  byId('pi_create').onclick = ()=>{
+    if(!selSet.size){ toast('Bitte mindestens eine Leistung auswählen.', true); return; }
+    let custId = custSel.value;
+    if(custId==='__new__'){
+      const name = nameFld.value.trim() || 'Neuer Kunde' + (angebotsNr?' '+angebotsNr:'');
+      const c = {id:uid(), name, company:firma||'', contact:'', email:'', phone:'',
+        notes:(angebotsNr?'Angebot '+angebotsNr+' · ':'')+'importiert aus '+fileName,
+        color:CUST_COLORS[S.customers.length % CUST_COLORS.length], archived:false, createdAt:Date.now()};
+      S.customers.push(c);
+      custId = c.id;
+    }
+    let n = 0;
+    [...selSet].sort((a,b)=>a-b).forEach(ix=>{
+      const p = positions[ix];
+      const b = catOf(p.title);
+      const t = newTaskObj({
+        title:p.title,
+        desc:[p.desc, p.price?('Angebotspreis: '+p.price+' €'):'' , angebotsNr?('Angebot: '+angebotsNr):''].filter(Boolean).join('\n'),
+        customerId:custId,
+        typ:b?b.typ:'Sonstiges',
+        labels:[b?b.cat:'Angebot'].concat(angebotsNr?[angebotsNr]:[]),
+        checklist:b?b.check.map(c=>({id:uid(), text:c, done:false})):[]
+      });
+      logH(t, 'hat die Aufgabe aus PDF „'+fileName+'“ importiert');
+      S.tasks.push(t);
+      n++;
+    });
+    save(); closeModal();
+    go('kunde', custId);
+    toast(n+' Aufgabe(n) aus dem Angebot erstellt.');
+  };
+}
+
+/* =================== EXPORT / IMPORT =================== */
+function exportData(){
+  const blob = new Blob([JSON.stringify(S, null, 1)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'planvision-aufgaben-' + todayStr() + '.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Daten exportiert.');
+}
+function importData(file){
+  if(!file) return;
+  const r = new FileReader();
+  r.onload = e=>{
+    try{
+      const data = JSON.parse(e.target.result);
+      if(!data || !Array.isArray(data.tasks)) throw new Error('Format nicht erkannt');
+      confirmDlg('Daten importieren?', `Import ersetzt die aktuellen Daten (${data.customers?.length||0} Kunden, ${data.tasks.length} Aufgaben). Fortfahren?`, 'Importieren', ()=>{
+        S = Object.assign(defaultState(), data);
+        save(); render(); toast('Daten importiert.');
+      });
+    }catch(err){ toast('Import fehlgeschlagen: '+err.message, true); }
+  };
+  r.readAsText(file);
+}
+
+/* =================== DEMO-DATEN beim ersten Start =================== */
+function seedIfEmpty(){
+  if(S.customers.length || S.tasks.length) return;
+  if(localStorage.getItem(LS_KEY+'_seeded')) return;
+  localStorage.setItem(LS_KEY+'_seeded','1');
+  S.settings.employees = ['Hossein','Mitarbeiter A'];
+  S.settings.currentUser = 'Hossein';
+  const c1 = {id:uid(), name:'REENMA GmbH', company:'REENMA GmbH', contact:'Herr Reenma', email:'', phone:'',
+    notes:'Beispielkunde – kann gelöscht werden.', color:'#E95325', archived:false, createdAt:Date.now()};
+  S.customers.push(c1);
+  const p1 = {id:uid(), customerId:c1.id, name:'REENMA', archived:false};
+  S.projects.push(p1);
+  const plus = d=>{ const x=new Date(); x.setDate(x.getDate()+d); return x.toISOString().slice(0,10); };
+  const t1 = newTaskObj({
+    title:'Startseite REENMA überarbeiten', desc:'Relaunch der Startseite laut Kundenfeedback.',
+    customerId:c1.id, projectId:p1.id, typ:'Website', prio:'hoch', status:'bearbeitung',
+    assignee:'Mitarbeiter A', deadlineIntern:plus(2), deadlineKunde:plus(4), aufwand:'8',
+    labels:['Relaunch'], freigabe:'Freigabe angefragt',
+    checklist:[{id:uid(),text:'Texte',done:true},{id:uid(),text:'Bilder',done:true},{id:uid(),text:'Mobile Ansicht',done:false},{id:uid(),text:'Freigabe',done:false}]
+  });
+  logH(t1,'hat die Aufgabe erstellt');
+  const t2 = newTaskObj({
+    title:'Außenvisualisierungen', desc:'Vogel-, Eingangs- und Gartenperspektive',
+    customerId:c1.id, projectId:p1.id, typ:'Visualisierung', prio:'mittel', status:'offen',
+    assignee:'Hossein', deadlineIntern:plus(9), labels:['Medien'],
+    checklist:[{id:uid(),text:'Vogelperspektive',done:false},{id:uid(),text:'Eingangsperspektive',done:false},{id:uid(),text:'Gartenperspektive',done:false}]
+  });
+  logH(t2,'hat die Aufgabe erstellt');
+  const t3 = newTaskObj({
+    title:'Hosting-Rechnung stellen', desc:'Jährliche Hosting-Abrechnung', customerId:c1.id, typ:'Rechnung',
+    prio:'niedrig', status:'offen', assignee:'Hossein', deadlineIntern:plus(14), recurring:'jaehrlich', labels:['Verwaltung']
+  });
+  logH(t3,'hat die Aufgabe erstellt');
+  S.tasks.push(t1,t2,t3);
+  save();
+}
+
+/* =================== INIT =================== */
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){ closeMenu(); closeModal(); }
+});
+seedIfEmpty();
+render();
+</script>
+</body>
+</html>
