@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PlanVision3D · Aufgaben</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗂️</text></svg>">
+<link rel="icon" type="image/png" href="assets/mark.png">
 <style>
 :root{
   --orange:#E95325;
@@ -26,9 +26,12 @@
   --shadow:0 1px 3px rgba(29,29,27,.08),0 4px 14px rgba(29,29,27,.06);
   --shadow-lg:0 8px 30px rgba(29,29,27,.18);
   --radius:12px;
-  --sidebar-w:232px;
+  --sidebar-w:280px;
 }
+body.sb-mini{--sidebar-w:76px}
 *{box-sizing:border-box;margin:0;padding:0}
+/* Icon-Grundgröße: verhindert riesige SVGs, spezifische Regeln überschreiben */
+svg{width:16px;height:16px;flex:none}
 html,body{height:100%}
 body{
   font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
@@ -48,11 +51,26 @@ a{color:var(--orange)}
   display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;z-index:60;
   transition:transform .2s ease;
 }
-.main{flex:1;margin-left:var(--sidebar-w);display:flex;flex-direction:column;min-width:0}
-.brand{display:flex;align-items:center;gap:10px;padding:20px 18px 16px;border-bottom:1px solid #34342f}
-.brand-logo{width:34px;height:34px;flex:none;display:grid;place-items:center;background:var(--orange);border-radius:9px;font-weight:800;font-size:15px;color:#fff}
+.main{flex:1;margin-left:var(--sidebar-w);display:flex;flex-direction:column;min-width:0;transition:margin .2s ease}
+.brand{display:flex;align-items:center;gap:10px;padding:22px 20px 18px;border-bottom:1px solid #34342f;min-height:76px}
+.brand-full{height:34px;width:auto;max-width:100%}
+.brand-mark{height:34px;width:auto;display:none}
+body.sb-mini .brand-full{display:none}
+body.sb-mini .brand-mark{display:block;margin:0 auto}
+body.sb-mini .brand{justify-content:center;padding:22px 8px 18px}
+.brand-logo{width:38px;height:38px;flex:none;display:grid;place-items:center;background:var(--orange);border-radius:10px;font-weight:800;font-size:16px;color:#fff}
 .brand-name{font-weight:800;font-size:15px;letter-spacing:.4px;line-height:1.15}
 .brand-name small{display:block;font-weight:500;font-size:10px;color:var(--light);letter-spacing:1.6px;text-transform:uppercase}
+.sb-toggle{position:absolute;top:86px;right:-13px;width:26px;height:26px;border-radius:99px;border:1px solid var(--lighter);background:var(--white);color:var(--grey);display:grid;place-items:center;box-shadow:var(--shadow);z-index:5}
+.sb-toggle:hover{color:var(--orange)}
+.sb-toggle svg{width:13px;height:13px;transition:transform .2s}
+body.sb-mini .sb-toggle svg{transform:rotate(180deg)}
+body.sb-mini .nav-item{justify-content:center;padding:12px 0}
+body.sb-mini .nav-item span:not(.count){display:none}
+body.sb-mini .nav-item .count{position:absolute;top:4px;right:10px;padding:0 6px;font-size:10px}
+body.sb-mini .nav-item{position:relative}
+body.sb-mini .nav-sep{visibility:hidden;height:8px;margin:6px 0 0}
+body.sb-mini .sidebar-foot{display:none}
 .nav{padding:14px 10px;display:flex;flex-direction:column;gap:2px;flex:1;overflow:auto}
 .nav-item{
   display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:9px;
@@ -89,8 +107,9 @@ a{color:var(--orange)}
 .iconbtn svg{width:18px;height:18px;color:var(--dark)}
 .iconbtn .dot{position:absolute;top:-4px;right:-4px;background:var(--orange);color:#fff;font-size:10px;font-weight:700;min-width:17px;height:17px;border-radius:99px;display:grid;place-items:center;padding:0 4px}
 
-/* Content */
-.content{padding:22px;flex:1;min-width:0}
+/* Content – mittig mit symmetrischem Seitenabstand */
+.content{padding:26px 30px 90px;flex:1;min-width:0;width:100%;max-width:1360px;margin:0 auto}
+@media(min-width:1500px){ .main{margin-right:var(--sidebar-w)} }
 .view-head{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
 .view-title{font-size:22px;font-weight:800;letter-spacing:-.2px}
 .view-sub{color:var(--grey);font-size:13px;width:100%;margin-top:-6px}
@@ -130,7 +149,8 @@ a{color:var(--orange)}
 .ccard-top{display:flex;align-items:center;gap:10px}
 .ccard-metrics{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .ccard .sub svg,.linkrow>svg{width:13px;height:13px;vertical-align:-2px;flex:none}
-.ccard-new{display:grid;place-items:center;border:2px dashed var(--light);border-radius:var(--radius);color:var(--grey);min-height:120px;cursor:pointer;background:none;font-size:14px;font-weight:600}
+.ccard-new{display:flex;align-items:center;justify-content:center;gap:8px;border:2px dashed var(--light);border-radius:var(--radius);color:var(--grey);min-height:130px;cursor:pointer;background:none;font-size:14px;font-weight:600;padding:20px}
+.ccard-new svg{width:17px;height:17px}
 .ccard-new:hover{border-color:var(--orange);color:var(--orange)}
 .avatar{width:36px;height:36px;border-radius:99px;display:inline-grid;place-items:center;background:var(--dark);color:#fff;font-weight:700;font-size:13px;flex:none;text-transform:uppercase}
 .kebab{position:absolute;top:10px;right:8px;background:none;border:none;padding:5px;border-radius:7px;color:var(--grey)}
@@ -172,14 +192,15 @@ a{color:var(--orange)}
 .tcard{background:var(--white);border-radius:10px;box-shadow:var(--shadow);padding:11px 12px;cursor:pointer;border-left:4px solid transparent;position:relative}
 .tcard:hover{box-shadow:var(--shadow-lg)}
 .tcard.dragging{opacity:.45}
-.tcard h4{font-size:13.5px;margin:3px 24px 4px 0;line-height:1.3}
+.tcard h4{font-size:13.5px;margin:3px 52px 4px 0;line-height:1.3}
 .tcard .desc{color:var(--grey);font-size:12px;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tcard-badges{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:2px}
 .tcard-foot{display:flex;align-items:center;gap:7px;margin-top:8px;flex-wrap:wrap}
 .tcard-foot .avatar{width:24px;height:24px;font-size:10px}
 .tcard-foot .meta{color:var(--grey);font-size:11.5px;display:inline-flex;align-items:center;gap:4px}
 .tcard-foot .meta svg{width:12px;height:12px}
-.tcard .donechk{position:absolute;top:9px;right:8px;width:19px;height:19px;border:2px solid var(--light);border-radius:6px;background:#fff;display:grid;place-items:center;color:#fff}
+.tcard .kebab{top:5px;right:5px}
+.tcard .donechk{position:absolute;top:9px;right:32px;width:19px;height:19px;border:2px solid var(--light);border-radius:6px;background:#fff;display:grid;place-items:center;color:#fff}
 .tcard .donechk:hover{border-color:var(--green)}
 .tcard .donechk.on{background:var(--green);border-color:var(--green)}
 .tcard .donechk svg{width:12px;height:12px}
@@ -243,16 +264,63 @@ a{color:var(--orange)}
 .swatch{width:26px;height:26px;border-radius:8px;border:2px solid transparent;cursor:pointer;position:relative}
 .swatch.sel{border-color:var(--dark);transform:scale(1.1)}
 .swatch.none{background:#fff;border:2px dashed var(--light)}
-.subsection{margin-top:18px;border-top:1px solid var(--lighter);padding-top:14px}
-.subsection>h3{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--grey);margin-bottom:9px;display:flex;align-items:center;gap:8px}
-.subsection>h3 .spacer{flex:1}
-.checklist-item{display:flex;align-items:center;gap:9px;padding:6px 4px;border-radius:8px}
+/* Aufklappbare Bereiche im Aufgaben-Modal */
+.sec{border:1px solid var(--lighter);border-radius:12px;margin-top:10px;overflow:hidden;background:var(--white)}
+.sec-head{display:flex;align-items:center;gap:10px;width:100%;background:#fafbfb;border:none;padding:12px 14px;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#5c6060;text-align:left}
+.sec-head:hover{background:var(--bg)}
+.sec-head>svg:first-child{width:15px;height:15px;color:var(--orange)}
+.sec-head .chev{margin-left:auto;width:15px;height:15px;color:var(--light);transition:transform .18s}
+.sec.open .sec-head .chev{transform:rotate(180deg)}
+.sec-head .summary{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap;font-weight:400;text-transform:none;letter-spacing:0}
+.sec-head .summary+.chev{margin-left:8px}
+.sec-body{display:none;padding:14px;border-top:1px solid var(--lighter)}
+.sec.open .sec-body{display:block}
+.sec-actions{display:flex;gap:6px;margin-left:8px}
+.ctx-chip{display:inline-flex;align-items:center;gap:7px;background:var(--bg);border:1px solid var(--lighter);border-radius:99px;padding:6px 13px;font-size:12.5px;font-weight:600;color:#4c4f4f}
+.ctx-chip svg{width:13px;height:13px;color:var(--orange)}
+
+/* Checkliste – modern */
+.checklist-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;border:1px solid transparent}
 .checklist-item:hover{background:var(--bg)}
-.checklist-item span{flex:1}
+.checklist-item .cbox{width:19px;height:19px;border:2px solid var(--light);border-radius:6px;background:#fff;display:grid;place-items:center;color:#fff;cursor:pointer;flex:none}
+.checklist-item .cbox svg{width:11px;height:11px}
+.checklist-item.done .cbox{background:var(--green);border-color:var(--green)}
+.checklist-item span{flex:1;font-size:13.5px}
 .checklist-item.done span{text-decoration:line-through;color:var(--grey)}
-.checklist-item .rm{background:none;border:none;color:var(--light);padding:2px}
-.checklist-item .rm:hover{color:var(--red)}
-.checklist-item .rm svg{width:14px;height:14px}
+.checklist-item .rm{background:none;border:none;color:var(--light);padding:3px;border-radius:6px;opacity:0;transition:opacity .12s}
+.checklist-item:hover .rm{opacity:1}
+.checklist-item .rm:hover{color:var(--red);background:var(--red-soft)}
+.checklist-item .rm svg{width:13px;height:13px}
+.chk-progress{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12px;color:var(--grey);font-weight:600}
+
+/* Mehrfachauswahl */
+.selchk{position:absolute;top:9px;left:9px;width:19px;height:19px;border:2px solid var(--light);border-radius:99px;background:#fff;display:grid;place-items:center;color:#fff;opacity:0;transition:.12s;z-index:2}
+.tcard:hover .selchk,.trow:hover .selchk{opacity:1}
+.selchk.on{opacity:1;background:var(--orange);border-color:var(--orange)}
+.selchk svg{width:11px;height:11px}
+.tcard.selected{outline:2px solid var(--orange);outline-offset:-1px}
+.trow .selchk{position:static;opacity:1}
+.trow.selected{outline:2px solid var(--orange);outline-offset:-1px}
+body.selecting .selchk{opacity:1}
+.bulkbar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:90;background:var(--dark);color:#fff;border-radius:14px;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:6px;padding:9px 12px;flex-wrap:wrap;max-width:calc(100vw - 24px);animation:pop .15s ease}
+.bulkbar b{font-size:13px;margin-right:6px;white-space:nowrap}
+.bulkbar .btn{background:var(--dark2);color:#fff;padding:7px 11px;font-size:12.5px}
+.bulkbar .btn:hover{background:#3a3a37;filter:none}
+.bulkbar .btn.danger{color:#ff8a7a}
+.bulkbar .x{background:none;border:none;color:var(--light);padding:6px;display:grid;place-items:center}
+.bulkbar .x:hover{color:#fff}
+
+/* Projekt-Tabs in der Kundenansicht */
+.ptabs{display:flex;gap:6px;flex-wrap:wrap;margin:-6px 0 14px}
+.ptab{border:1.5px solid var(--lighter);background:var(--white);border-radius:99px;padding:7px 15px;font-size:13px;font-weight:600;color:var(--grey);display:inline-flex;align-items:center;gap:7px}
+.ptab svg{width:13px;height:13px}
+.ptab:hover{border-color:var(--light);color:var(--dark)}
+.ptab.active{background:var(--dark);border-color:var(--dark);color:#fff}
+.ptab.add{border-style:dashed;color:var(--grey)}
+.ptab.add:hover{color:var(--orange);border-color:var(--orange)}
+.ptab .pedit{background:none;border:none;padding:1px;color:inherit;opacity:.55;display:grid;place-items:center}
+.ptab .pedit:hover{opacity:1}
+.ptab .pedit svg{width:12px;height:12px}
 .addline{display:flex;gap:8px;margin-top:6px}
 .addline input{flex:1;padding:8px 11px;border:1.5px solid var(--lighter);border-radius:8px;background:var(--bg)}
 .addline input:focus{outline:none;border-color:var(--orange)}
@@ -264,7 +332,8 @@ a{color:var(--orange)}
 .att .nm{font-size:10.5px;color:var(--grey);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
 .att .rm{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:99px;background:var(--dark);color:#fff;border:none;display:grid;place-items:center}
 .att .rm svg{width:10px;height:10px}
-.linkrow{display:flex;align-items:center;gap:8px;padding:5px 4px;font-size:13px}
+.linkrow{display:flex;align-items:center;gap:9px;padding:8px 10px;font-size:13px;border:1px solid var(--lighter);border-radius:9px;margin-bottom:6px;background:#fafbfb}
+.linkrow:hover{border-color:var(--light)}
 .linkrow a{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .comment{display:flex;gap:10px;margin-bottom:12px}
 .comment .avatar{width:30px;height:30px;font-size:11px}
@@ -323,18 +392,24 @@ a{color:var(--orange)}
 .card-panel{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px;max-width:640px}
 .card-panel h2{font-size:15.5px;margin-bottom:4px}
 .card-panel .hint{color:var(--grey);font-size:12.5px;margin-bottom:12px}
-.emp-row{display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px solid var(--bg)}
-.emp-row span{flex:1;font-weight:600}
+.emp-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--bg);flex-wrap:wrap}
+.emp-row .empname{flex:1;font-weight:600;min-width:120px}
+.emp-row input.empedit{flex:1;min-width:140px;padding:7px 10px;border:1.5px solid var(--lighter);border-radius:8px;background:var(--bg)}
+.emp-colors{display:flex;gap:5px}
+.emp-colors .swatch{width:20px;height:20px;border-radius:99px}
 
-.toast-wrap{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:8px;align-items:center}
+.toast-wrap{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:8px;align-items:center}
 .toast{background:var(--dark);color:#fff;border-radius:99px;padding:10px 20px;font-size:13.5px;box-shadow:var(--shadow-lg);animation:pop .15s ease;display:flex;gap:10px;align-items:center}
 .toast.err{background:var(--red)}
 .toast button{background:none;border:none;color:var(--orange);font-weight:700}
 
 /* Login */
 .authgate{position:fixed;inset:0;z-index:400;background:linear-gradient(150deg,var(--dark) 0%,var(--dark2) 55%,#3c3c38 100%);display:grid;place-items:center;padding:18px}
-.auth-card{background:var(--white);border-radius:18px;box-shadow:var(--shadow-lg);padding:30px 28px;width:100%;max-width:390px;animation:pop .18s ease}
-.auth-card::before{content:'';display:block;height:5px;border-radius:99px;background:var(--orange);margin:-6px 0 18px}
+.auth-card{background:var(--white);border-radius:18px;box-shadow:var(--shadow-lg);padding:0 0 26px;width:100%;max-width:400px;animation:pop .18s ease;overflow:hidden}
+.auth-logo{background:var(--dark);padding:30px 34px;margin-bottom:22px;border-bottom:4px solid var(--orange)}
+.auth-logo img{width:100%;height:auto;display:block}
+.auth-card .fld,.auth-card>p,.auth-card>button,.auth-card>div{margin-left:28px;margin-right:28px}
+.auth-card button.btn{width:calc(100% - 56px)}
 
 .mob-overlay{display:none}
 @media(max-width:960px){
@@ -361,11 +436,14 @@ a{color:var(--orange)}
 <div class="app">
   <aside class="sidebar" id="sidebar">
     <div class="brand">
-      <div class="brand-logo">PV</div>
-      <div class="brand-name">PLAN VISION3D<small>Web- &amp; 3D Design</small></div>
+      <img class="brand-full" src="assets/logo.png" alt="PlanVision3D">
+      <img class="brand-mark" src="assets/mark.png" alt="PV">
     </div>
+    <button class="sb-toggle" onclick="toggleMini()" title="Seitenleiste ein-/ausklappen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
     <nav class="nav" id="nav"></nav>
-    <div class="sidebar-foot">PlanVision3D · Aufgabenzentrale<br>Daten lokal im Browser gespeichert</div>
+    <div class="sidebar-foot">PlanVision3D</div>
   </aside>
   <div class="mob-overlay" id="mobOverlay" onclick="toggleSidebar(false)"></div>
 
@@ -544,19 +622,35 @@ const LS_KEY = 'pv3d_todo_v1';
 
 function defaultState(){
   return {
-    version:1,
-    settings:{ employees:['Hossein'], currentUser:'Hossein', notifReadAt:0 },
-    customers:[], projects:[], tasks:[],
+    version:2,
+    settings:{ employees:[{name:'Hossein', color:'#E95325'}], currentUser:'Hossein', notifReadAt:0 },
+    customers:[], projects:[], tasks:[], bausteine:[],
     seq:1
   };
+}
+function normalizeState(s){
+  // Ältere Datenstände anheben (Mitarbeiter als Strings → Objekte mit Farbe)
+  if(!s.settings) s.settings = defaultState().settings;
+  if(Array.isArray(s.settings.employees)){
+    s.settings.employees = s.settings.employees.map((e,i)=>
+      typeof e === 'string' ? {name:e, color:CUST_COLORS[i % CUST_COLORS.length]} : e);
+  } else s.settings.employees = defaultState().settings.employees;
+  if(!Array.isArray(s.bausteine)) s.bausteine = [];
+  ['customers','projects','tasks'].forEach(k=>{ if(!Array.isArray(s[k])) s[k]=[]; });
+  return s;
 }
 let S = load();
 function load(){
   try{
     const raw = localStorage.getItem(LS_KEY);
-    if(raw){ const s = JSON.parse(raw); return Object.assign(defaultState(), s); }
+    if(raw){ const s = JSON.parse(raw); return normalizeState(Object.assign(defaultState(), s)); }
   }catch(e){ console.warn('load failed', e); }
   return defaultState();
+}
+function empNames(){ return S.settings.employees.map(e=>e.name); }
+function empColor(name){
+  const e = S.settings.employees.find(x=>x.name===name);
+  return (e && e.color) || 'var(--grey)';
 }
 function cacheLocal(){
   try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }
@@ -573,11 +667,11 @@ function save(){
 /* ---------- Firebase Cloud-Sync ---------- */
 let MODE = 'boot';           // boot | login | app | offline
 let SHADOW = null;           // zuletzt mit der Cloud abgeglichener Stand
-let syncReady = {customers:false, projects:false, tasks:false};
+let syncReady = {};
 let unsubs = [];
-const COLLS = ['customers','projects','tasks'];
+const COLLS = ['customers','projects','tasks','bausteine'];
 
-function emptyShadow(){ return {customers:{}, projects:{}, tasks:{}, settings:'', seq:0}; }
+function emptyShadow(){ return {customers:{}, projects:{}, tasks:{}, bausteine:{}, settings:''}; }
 
 function fbSync(){
   if(!SHADOW) SHADOW = emptyShadow();
@@ -611,8 +705,9 @@ function fbSync(){
 function startSync(){
   stopSync();
   SHADOW = emptyShadow();
-  syncReady = {customers:false, projects:false, tasks:false};
-  const localBackup = JSON.parse(JSON.stringify({customers:S.customers, projects:S.projects, tasks:S.tasks, settings:S.settings}));
+  syncReady = {};
+  COLLS.forEach(n=>syncReady[n]=false);
+  const localBackup = JSON.parse(JSON.stringify({customers:S.customers, projects:S.projects, tasks:S.tasks, bausteine:S.bausteine, settings:S.settings}));
   COLLS.forEach(name=>{
     unsubs.push(FB.onSnapshot(FB.col(name), snap=>{
       const arr = [], sh = {};
@@ -621,7 +716,7 @@ function startSync(){
       SHADOW[name] = sh;
       if(!syncReady[name]){
         syncReady[name] = true;
-        if(syncReady.customers && syncReady.projects && syncReady.tasks) firstSyncDone(localBackup);
+        if(COLLS.every(n=>syncReady[n])) firstSyncDone(localBackup);
       }
       cacheLocal();
       if(MODE==='app') render();
@@ -636,7 +731,9 @@ function startSync(){
       const remote = d.data();
       delete remote.currentUser;
       S.settings = Object.assign({}, defaultState().settings, remote);
-      S.settings.currentUser = (S.settings.employees.includes(keepUser) ? keepUser : S.settings.employees[0]) || '';
+      normalizeState(S);
+      const names = empNames();
+      S.settings.currentUser = (names.includes(keepUser) ? keepUser : names[0]) || '';
       SHADOW.settings = JSON.stringify(Object.assign({}, S.settings, {currentUser:undefined}));
       cacheLocal();
       if(MODE==='app') render();
@@ -653,11 +750,17 @@ function firstSyncDone(localBackup){
     S.customers = localBackup.customers;
     S.projects = localBackup.projects;
     S.tasks = localBackup.tasks;
+    if(localBackup.bausteine && localBackup.bausteine.length) S.bausteine = localBackup.bausteine;
     S.settings = localBackup.settings;
+    normalizeState(S);
     save();
     toast('Lokale Daten wurden in die Cloud übertragen ✓');
   } else if(cloudEmpty && typeof seedIfEmpty==='function'){
     seedIfEmpty(); // Demo-Daten beim allerersten Start
+    save();
+  }
+  if(!S.bausteine.length && typeof seedBausteine==='function'){
+    seedBausteine();   // Standard-Bausteine beim ersten Start anlegen
     save();
   }
   MODE = 'app';
@@ -677,18 +780,15 @@ function showLogin(msg){
   }
   gate.innerHTML = `
   <div class="auth-card">
-    <div class="brand" style="border:none;justify-content:center;padding-bottom:4px">
-      <div class="brand-logo">PV</div>
-      <div class="brand-name" style="color:var(--dark)">PLAN VISION3D<small>Aufgabenzentrale</small></div>
-    </div>
+    <div class="auth-logo"><img src="assets/logo.png" alt="PlanVision3D"></div>
     <p style="color:var(--grey);font-size:13px;text-align:center;margin-bottom:16px">Mit deinem Team-Konto anmelden</p>
     <div class="fld" style="margin-bottom:10px"><label>E-Mail</label>
       <input id="lg_email" type="email" autocomplete="username" placeholder="name@planvision3d.de"></div>
     <div class="fld" style="margin-bottom:6px"><label>Passwort</label>
       <input id="lg_pw" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
     <div id="lg_err" style="color:var(--red);font-size:12.5px;min-height:18px;margin-bottom:6px">${esc(msg||'')}</div>
-    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="doLogin()">Anmelden</button>
-    <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;margin-top:8px" onclick="doPwReset()">Passwort vergessen?</button>
+    <button class="btn btn-primary" style="justify-content:center" onclick="doLogin()">Anmelden</button>
+    <button class="btn btn-ghost btn-sm" style="justify-content:center;margin-top:8px" onclick="doPwReset()">Passwort vergessen?</button>
     <p style="color:var(--light);font-size:11px;text-align:center;margin-top:14px">Konten werden in der Firebase Console unter<br>Authentication → Users angelegt.</p>
   </div>`;
   setTimeout(()=>byId('lg_email')?.focus(), 60);
@@ -732,10 +832,12 @@ function uid(){ return 't' + (S.seq++) + '_' + Math.random().toString(36).slice(
 const UI = {
   view:'dashboard',          // dashboard | tasks | kalender | kunden | archiv | einstellungen | kunde
   customerId:null,           // bei view 'kunde'
+  projTab:'',                // aktives Projekt in der Kundenansicht ('' = alle)
   boardMode:'kanban',        // kanban | liste
   search:'',
   filters:{ kunde:'', mitarbeiter:'', prio:'', typ:'', label:'', showDone:true },
   calY:(new Date()).getFullYear(), calM:(new Date()).getMonth(),
+  sel:new Set(),             // Mehrfachauswahl (Task-IDs)
   notifOpen:false
 };
 
@@ -846,6 +948,7 @@ function toggleSidebar(force){
 
 /* ---------- Navigation ---------- */
 function go(view, customerId){
+  if(UI.view!==view || UI.customerId!==(customerId||null)){ UI.sel.clear(); UI.projTab=''; }
   UI.view = view;
   UI.customerId = customerId || null;
   UI.notifOpen = false;
@@ -853,6 +956,11 @@ function go(view, customerId){
   render();
   window.scrollTo(0,0);
 }
+function toggleMini(){
+  const mini = document.body.classList.toggle('sb-mini');
+  try{ localStorage.setItem('pv3d_sbmini', mini?'1':''); }catch(e){}
+}
+if(localStorage.getItem('pv3d_sbmini')==='1') document.body.classList.add('sb-mini');
 function renderNav(){
   const open = activeTasks().filter(t=>t.status!=='erledigt').length;
   const over = activeTasks().filter(isOverdue).length;
@@ -880,9 +988,7 @@ function render(){
   }
   hideLogin();
   const foot = document.querySelector('.sidebar-foot');
-  if(foot) foot.innerHTML = MODE==='app'
-    ? `PlanVision3D · Aufgabenzentrale<br>☁️ Cloud-Sync aktiv${FB?.auth?.currentUser?` · ${esc(FB.auth.currentUser.email)}`:''}`
-    : 'PlanVision3D · Aufgabenzentrale<br>⚠️ Offline-Modus (nur dieses Gerät)';
+  if(foot) foot.innerHTML = 'PlanVision3D' + (MODE==='app' && FB?.auth?.currentUser ? `<br>${esc(FB.auth.currentUser.email)}` : '');
   renderNav();
   renderUserSelect();
   renderNotifBadge();
@@ -897,11 +1003,63 @@ function render(){
     case 'einstellungen': c.innerHTML = vSettings(); break;
   }
   wireDnD();
+  renderBulkbar();
+}
+
+/* ---------- Mehrfachauswahl ---------- */
+function toggleSel(id, ev){
+  if(ev) ev.stopPropagation();
+  if(UI.sel.has(id)) UI.sel.delete(id); else UI.sel.add(id);
+  render();
+}
+function clearSel(){ UI.sel.clear(); render(); }
+function selTasks(){ return [...UI.sel].map(task).filter(Boolean); }
+function renderBulkbar(){
+  document.querySelector('.bulkbar')?.remove();
+  document.body.classList.toggle('selecting', UI.sel.size>0);
+  if(!UI.sel.size) return;
+  const bar = document.createElement('div');
+  bar.className = 'bulkbar';
+  bar.innerHTML = `
+    <b>${UI.sel.size} ausgewählt</b>
+    <button class="btn" onclick="bulkStatus('offen')">Offen</button>
+    <button class="btn" onclick="bulkStatus('bearbeitung')">In Bearbeitung</button>
+    <button class="btn" onclick="bulkStatus('erledigt')">${I.check} Erledigt</button>
+    <button class="btn" onclick="bulkArchive()">${I.archive} Archivieren</button>
+    <button class="btn danger" onclick="bulkDelete()">${I.trash} Löschen</button>
+    <button class="x" onclick="clearSel()" title="Auswahl aufheben">${I.x}</button>`;
+  document.body.appendChild(bar);
+}
+function bulkStatus(st){
+  selTasks().forEach(t=>{
+    if(t.status===st) return;
+    t.status = st;
+    if(st==='erledigt'){ t.completedAt=Date.now(); handleRecurring(t); }
+    logH(t, `hat den Status auf „${STATUS.find(s=>s.id===st).name}“ gesetzt (Mehrfachauswahl)`);
+  });
+  UI.sel.clear(); save(); render();
+  toast('Status aktualisiert.');
+}
+function bulkArchive(){
+  selTasks().forEach(t=>{ t.archived=true; logH(t,'hat die Aufgabe archiviert (Mehrfachauswahl)'); });
+  const n = UI.sel.size;
+  UI.sel.clear(); save(); render();
+  toast(n+' Aufgabe(n) archiviert.');
+}
+function bulkDelete(){
+  const ids = [...UI.sel];
+  confirmDlg('Aufgaben löschen?', ids.length+' ausgewählte Aufgabe(n) endgültig löschen?', 'Endgültig löschen', ()=>{
+    S.tasks = S.tasks.filter(t=>!UI.sel.has(t.id));
+    UI.sel.clear(); save(); render();
+    toast('Aufgaben gelöscht.');
+  });
 }
 function renderUserSelect(){
   const sel = byId('curUserSel');
-  sel.innerHTML = S.settings.employees.map(e=>`<option ${e===curUser()?'selected':''}>${esc(e)}</option>`).join('') || '<option>Ich</option>';
-  byId('curUserAv').textContent = initials(curUser());
+  sel.innerHTML = empNames().map(e=>`<option ${e===curUser()?'selected':''}>${esc(e)}</option>`).join('') || '<option>Ich</option>';
+  const av = byId('curUserAv');
+  av.textContent = initials(curUser());
+  av.style.background = empColor(curUser());
 }
 function setCurrentUser(name){ S.settings.currentUser = name; save(); render(); }
 function onSearch(v){
@@ -911,9 +1069,10 @@ function onSearch(v){
 }
 
 /* ---------- Task-Filterung ---------- */
-function filteredTasks(scope){ // scope: {customerId} optional
+function filteredTasks(scope){ // scope: {customerId, projectId} optional
   let list = activeTasks();
   if(scope && scope.customerId) list = list.filter(t=>t.customerId===scope.customerId);
+  if(scope && scope.projectId) list = list.filter(t=>t.projectId===scope.projectId);
   const f = UI.filters;
   if(f.kunde && !(scope&&scope.customerId)) list = list.filter(t=>t.customerId===f.kunde);
   if(f.mitarbeiter) list = list.filter(t=>t.assignee===f.mitarbeiter);
@@ -981,14 +1140,14 @@ function vDashboard(){
   </div>`:''}
 
   <h2 style="font-size:16px;margin:6px 0 12px">Aktuelle Kunden</h2>
-  <div class="grid-cards" style="margin-bottom:26px">
+  <div class="grid-cards" style="margin-bottom:42px">
     ${cust.map(cCard).join('')}
-    <button class="ccard-new" onclick="openCustomerModal()">${I.plus}&nbsp; Neuer Kunde</button>
+    <button class="ccard-new" onclick="openCustomerModal()">${I.plus} Neuer Kunde</button>
   </div>
 
   <h2 style="font-size:16px;margin:6px 0 12px">Nächste Fristen</h2>
   <div class="tlist">
-    ${upcoming.length ? upcoming.map(tRow).join('') : `<div class="empty"><div class="big">🎉</div><h3>Keine anstehenden Fristen</h3>Alles im grünen Bereich.</div>`}
+    ${upcoming.length ? upcoming.map(tRow).join('') : `<div class="empty"><h3>Keine anstehenden Fristen</h3>Alles im grünen Bereich.</div>`}
   </div>`;
 }
 
@@ -1026,9 +1185,9 @@ function vKunden(){
     <span class="spacer"></span>
     <button class="btn btn-primary" onclick="openCustomerModal()">${I.plus} Neuer Kunde</button>
   </div>
-  <div class="grid-cards">
+  <div class="grid-cards" style="margin-bottom:34px">
     ${cust.map(cCard).join('')}
-    <button class="ccard-new" onclick="openCustomerModal()">${I.plus}&nbsp; Neuer Kunde</button>
+    <button class="ccard-new" onclick="openCustomerModal()">${I.plus} Neuer Kunde</button>
   </div>
   ${S.customers.some(c=>c.archived)?`<div class="group-title" style="margin-top:26px">Archivierte Kunden</div>
   <div class="grid-cards">${S.customers.filter(c=>c.archived).map(c=>`
@@ -1054,16 +1213,21 @@ function vKunde(){
     </div>
     <span class="spacer"></span>
     <button class="btn btn-sm" onclick="openCustomerModal('${c.id}')">${I.edit} Bearbeiten</button>
-    <button class="btn btn-sm" onclick="openProjectModal('${c.id}')">${I.folder} Projekt</button>
     <button class="btn btn-sm" onclick="openBausteinModal('${c.id}')">${I.puzzle} Bausteine</button>
     <button class="btn btn-sm" onclick="openPdfImport('${c.id}')">${I.pdf} PDF-Import</button>
-    <button class="btn btn-primary btn-sm" onclick="openTaskModal(null,{customerId:'${c.id}'})">${I.plus} Aufgabe</button>
+    <button class="btn btn-primary btn-sm" onclick="openTaskModal(null,{customerId:'${c.id}',projectId:UI.projTab||'',_lock:true})">${I.plus} Aufgabe</button>
   </div>
-  ${projs.length?`<div style="display:flex;gap:7px;flex-wrap:wrap;margin:-8px 0 14px">${projs.map(p=>`
-    <span class="badge b-label" style="font-size:12px;padding:5px 12px">${I.folder} ${esc(p.name)}
-    <button style="background:none;border:none;padding:0 0 0 4px;color:var(--grey);cursor:pointer" title="Projekt bearbeiten" onclick="openProjectModal('${c.id}','${p.id}')">${I.edit}</button></span>`).join('')}</div>`:''}
+  <div class="ptabs">
+    <button class="ptab ${!UI.projTab?'active':''}" onclick="UI.projTab='';UI.sel.clear();render()">Alle Aufgaben</button>
+    ${projs.map(p=>`
+      <button class="ptab ${UI.projTab===p.id?'active':''}" onclick="UI.projTab='${p.id}';UI.sel.clear();render()">
+        ${I.folder} ${esc(p.name)}
+        <span class="pedit" title="Projekt umbenennen/löschen" onclick="event.stopPropagation();openProjectModal('${c.id}','${p.id}')">${I.edit}</span>
+      </button>`).join('')}
+    <button class="ptab add" onclick="openProjectModal('${c.id}')">${I.plus} Neues Projekt</button>
+  </div>
   ${filterBar()}
-  ${UI.boardMode==='kanban' ? kanban({customerId:c.id}) : listView({customerId:c.id})}`;
+  ${UI.boardMode==='kanban' ? kanban({customerId:c.id, projectId:UI.projTab}) : listView({customerId:c.id, projectId:UI.projTab})}`;
 }
 
 /* ---------- Aufgaben (global) ---------- */
@@ -1094,7 +1258,7 @@ function filterBar(withKunde){
     </select>`:''}
     <select onchange="UI.filters.mitarbeiter=this.value;render()">
       <option value="">Alle Mitarbeiter</option>
-      ${S.settings.employees.map(e=>`<option ${f.mitarbeiter===e?'selected':''}>${esc(e)}</option>`).join('')}
+      ${empNames().map(e=>`<option ${f.mitarbeiter===e?'selected':''}>${esc(e)}</option>`).join('')}
     </select>
     <select onchange="UI.filters.prio=this.value;render()">
       <option value="">Alle Prioritäten</option>
@@ -1129,7 +1293,7 @@ function kanban(scope){
         <span class="cnt">${items.length}</span>
         <span style="flex:1"></span>
         <button class="btn btn-sm btn-ghost" style="border:none;padding:3px 7px" title="Aufgabe hier anlegen"
-          onclick="openTaskModal(null,{status:'${st.id}'${scope&&scope.customerId?`,customerId:'${scope.customerId}'`:''}})">${I.plus}</button>
+          onclick="openTaskModal(null,{status:'${st.id}'${scope&&scope.customerId?`,customerId:'${scope.customerId}',projectId:UI.projTab||'',_lock:true`:''}})">${I.plus}</button>
       </div>
       <div class="kcol-body">${items.map(tCard).join('') || `<div class="empty" style="padding:18px;font-size:12.5px">Keine Aufgaben</div>`}</div>
     </div>`;
@@ -1155,11 +1319,15 @@ function deadlineBadge(t){
 
 function tCard(t){
   const c = customer(t.customerId);
+  const p = project(t.projectId);
   const done = (t.checklist||[]).filter(i=>i.done).length, tot=(t.checklist||[]).length;
+  const sel = UI.sel.has(t.id);
   return `
-  <div class="tcard ${t.status==='erledigt'?'is-done':''}" draggable="true" data-tid="${t.id}"
+  <div class="tcard ${t.status==='erledigt'?'is-done':''} ${sel?'selected':''}" draggable="true" data-tid="${t.id}"
     style="${t.color?`border-left-color:${t.color}`:''}" onclick="openTaskModal('${t.id}')">
+    <button class="selchk ${sel?'on':''}" title="Auswählen" onclick="toggleSel('${t.id}',event)">${I.check}</button>
     <button class="donechk ${t.status==='erledigt'?'on':''}" title="Abhaken" onclick="event.stopPropagation();toggleDone('${t.id}')">${I.check}</button>
+    <button class="kebab" onclick="taskMenu(event,'${t.id}')">${I.dots}</button>
     <div class="tcard-badges">
       <span class="badge b-prio-${t.prio}">${I.flag} ${t.prio}</span>
       ${t.typ?`<span class="badge b-label">${esc(t.typ)}</span>`:''}
@@ -1170,8 +1338,8 @@ function tCard(t){
     <h4>${esc(t.title)}</h4>
     ${t.desc?`<div class="desc">${esc(t.desc)}</div>`:''}
     <div class="tcard-foot">
-      ${t.assignee?`<span class="avatar" title="${esc(t.assignee)}" style="background:var(--grey)">${initials(t.assignee)}</span>`:''}
-      ${c?`<span class="meta" style="color:${c.color||'var(--grey)'};font-weight:600">${esc(c.name)}</span>`:''}
+      ${t.assignee?`<span class="avatar" title="${esc(t.assignee)}" style="background:${empColor(t.assignee)}">${initials(t.assignee)}</span>`:''}
+      ${c?`<span class="meta" style="color:${c.color||'var(--grey)'};font-weight:600">${esc(c.name)}${p?` · ${esc(p.name)}`:''}</span>`:''}
       ${deadlineBadge(t)}
       ${tot?`<span class="meta">${I.check.replace('stroke-width="3"','stroke-width="2.5"')} ${done}/${tot}</span><span class="progressbar"><i style="width:${Math.round(done/tot*100)}%"></i></span>`:''}
       ${(t.attachments||[]).length?`<span class="meta">${I.paper} ${t.attachments.length}</span>`:''}
@@ -1188,14 +1356,16 @@ function listView(scope){
   const prog = list.filter(t=>t.status==='bearbeitung');
   const doneL = list.filter(t=>t.status==='erledigt');
   const grp = (title,items)=> items.length?`<div class="group-title">${title} · ${items.length}</div><div class="tlist">${items.map(tRow).join('')}</div>`:'';
-  if(!list.length) return `<div class="empty"><div class="big">📋</div><h3>Keine Aufgaben gefunden</h3>Lege eine neue Aufgabe an oder passe die Filter an.</div>`;
+  if(!list.length) return `<div class="empty"><h3>Keine Aufgaben gefunden</h3>Lege eine neue Aufgabe an oder passe die Filter an.</div>`;
   return grp('Offen',open)+grp('In Bearbeitung',prog)+grp('Erledigt',doneL);
 }
 function tRow(t){
   const c = customer(t.customerId);
   const p = project(t.projectId);
+  const sel = UI.sel.has(t.id);
   return `
-  <div class="trow ${t.status==='erledigt'?'is-done':''}" style="${t.color?`border-left-color:${t.color}`:''}" onclick="openTaskModal('${t.id}')">
+  <div class="trow ${t.status==='erledigt'?'is-done':''} ${sel?'selected':''}" style="${t.color?`border-left-color:${t.color}`:''}" onclick="openTaskModal('${t.id}')">
+    <button class="selchk ${sel?'on':''}" title="Auswählen" onclick="toggleSel('${t.id}',event)">${I.check}</button>
     <button class="chkbtn ${t.status==='erledigt'?'on':''}" onclick="event.stopPropagation();toggleDone('${t.id}')">${I.check}</button>
     <div class="t-main">
       <h4>${esc(t.title)}</h4>
@@ -1204,7 +1374,7 @@ function tRow(t){
     <span class="badge b-prio-${t.prio}">${t.prio}</span>
     ${statusBadge(t.status)}
     ${deadlineBadge(t)}
-    ${t.assignee?`<span class="avatar" style="width:26px;height:26px;font-size:10px;background:var(--grey)" title="${esc(t.assignee)}">${initials(t.assignee)}</span>`:''}
+    ${t.assignee?`<span class="avatar" style="width:26px;height:26px;font-size:10px;background:${empColor(t.assignee)}" title="${esc(t.assignee)}">${initials(t.assignee)}</span>`:''}
     <button class="kebab" style="position:static" onclick="taskMenu(event,'${t.id}')">${I.dots}</button>
   </div>`;
 }
@@ -1227,7 +1397,7 @@ function vArchiv(){
       <button class="btn btn-sm" onclick="unarchiveTask('${t.id}')">${I.restore} Wiederherstellen</button>
       <button class="btn btn-sm btn-danger" onclick="deleteTask('${t.id}')">${I.trash} Löschen</button>
     </div>`;}).join('')}</div>`
-  : `<div class="empty"><div class="big">🗃️</div><h3>Archiv ist leer</h3>Archivierte Aufgaben landen hier.</div>`}`;
+  : `<div class="empty"><h3>Archiv ist leer</h3>Archivierte Aufgaben landen hier.</div>`}`;
 }
 
 /* ---------- Einstellungen ---------- */
@@ -1237,11 +1407,21 @@ function vSettings(){
 
   <div class="card-panel">
     <h2>Mitarbeiter</h2>
-    <div class="hint">Diese Namen stehen bei „Verantwortlich“ und im Änderungsverlauf zur Auswahl.</div>
-    ${S.settings.employees.map((e,i)=>`
-      <div class="emp-row"><span class="avatar" style="width:28px;height:28px;font-size:11px">${initials(e)}</span>
-      <span>${esc(e)}</span>
-      ${S.settings.employees.length>1?`<button class="btn btn-sm btn-danger" onclick="removeEmployee(${i})">${I.trash}</button>`:''}</div>`).join('')}
+    <div class="hint">Diese Namen stehen bei „Verantwortlich“ und im Änderungsverlauf zur Auswahl. Die Farbe erscheint am Avatar (oben rechts und auf den Karten).</div>
+    ${S.settings.employees.map((e,i)=> empEditIx===i ? `
+      <div class="emp-row">
+        <span class="avatar" style="width:28px;height:28px;font-size:11px;background:${e.color}">${initials(e.name)}</span>
+        <input class="empedit" id="empEditName" value="${esc(e.name)}" onkeydown="if(event.key==='Enter')saveEmployee(${i})">
+        <span class="emp-colors">${CUST_COLORS.map(col=>`<span class="swatch ${e.color===col?'sel':''}" data-c="${col}" style="background:${col}" onclick="empPickColor(this)"></span>`).join('')}</span>
+        <button class="btn btn-sm btn-primary" onclick="saveEmployee(${i})">${I.check} OK</button>
+        <button class="btn btn-sm" onclick="empEditIx=-1;render()">Abbrechen</button>
+      </div>` : `
+      <div class="emp-row">
+        <span class="avatar" style="width:28px;height:28px;font-size:11px;background:${e.color}">${initials(e.name)}</span>
+        <span class="empname">${esc(e.name)}</span>
+        <button class="btn btn-sm" onclick="empEditIx=${i};render()">${I.edit}</button>
+        ${S.settings.employees.length>1?`<button class="btn btn-sm btn-danger" onclick="removeEmployee(${i})">${I.trash}</button>`:''}
+      </div>`).join('')}
     <div class="addline">
       <input id="newEmp" placeholder="Name des Mitarbeiters" onkeydown="if(event.key==='Enter')addEmployee()">
       <button class="btn btn-primary" onclick="addEmployee()">${I.plus} Hinzufügen</button>
@@ -1272,17 +1452,42 @@ function vSettings(){
     <button class="btn btn-danger" onclick="confirmDlg('Alles löschen?','Wirklich ALLE Daten (Kunden, Aufgaben, Einstellungen) löschen? Das kann nicht rückgängig gemacht werden.','Ja, alles löschen',()=>{localStorage.removeItem(LS_KEY);S=defaultState();save();render();toast('Alle Daten gelöscht.')})">${I.trash} Alle Daten zurücksetzen</button>
   </div>`;
 }
+let empEditIx = -1;
+function empPickColor(el){
+  el.parentElement.querySelector('.sel')?.classList.remove('sel');
+  el.classList.add('sel');
+}
 function addEmployee(){
   const v = byId('newEmp').value.trim();
   if(!v) return;
-  if(S.settings.employees.includes(v)){ toast('Mitarbeiter existiert bereits.', true); return; }
-  S.settings.employees.push(v); save(); render();
+  if(empNames().includes(v)){ toast('Mitarbeiter existiert bereits.', true); return; }
+  S.settings.employees.push({name:v, color:CUST_COLORS[S.settings.employees.length % CUST_COLORS.length]});
+  save(); render();
+}
+function saveEmployee(i){
+  const e = S.settings.employees[i];
+  const newName = byId('empEditName').value.trim();
+  const newColor = document.querySelector('.emp-colors .sel')?.dataset.c || e.color;
+  if(!newName){ toast('Name darf nicht leer sein.', true); return; }
+  if(newName!==e.name && empNames().includes(newName)){ toast('Name existiert bereits.', true); return; }
+  const oldName = e.name;
+  e.color = newColor;
+  if(newName!==oldName){
+    e.name = newName;
+    // Umbenennen überall nachziehen
+    S.tasks.forEach(t=>{ if(t.assignee===oldName) t.assignee=newName; });
+    if(S.settings.currentUser===oldName) S.settings.currentUser=newName;
+    if(UI.filters.mitarbeiter===oldName) UI.filters.mitarbeiter=newName;
+  }
+  empEditIx = -1;
+  save(); render();
+  toast('Mitarbeiter gespeichert.');
 }
 function removeEmployee(i){
-  const name = S.settings.employees[i];
+  const name = S.settings.employees[i].name;
   confirmDlg('Mitarbeiter entfernen?', `„${name}“ aus der Liste entfernen? Zugewiesene Aufgaben bleiben erhalten.`, 'Entfernen', ()=>{
     S.settings.employees.splice(i,1);
-    if(S.settings.currentUser===name) S.settings.currentUser = S.settings.employees[0]||'';
+    if(S.settings.currentUser===name) S.settings.currentUser = empNames()[0]||'';
     save(); render();
   });
 }
@@ -1480,6 +1685,7 @@ function taskMenu(ev, id){
   openMenu(ev, [
     {label:'Öffnen / Bearbeiten', icon:I.edit, fn:()=>openTaskModal(id)},
     {label:t.status==='erledigt'?'Wieder öffnen':'Als erledigt abhaken', icon:I.check, fn:()=>toggleDone(id)},
+    {label:UI.sel.has(id)?'Auswahl aufheben':'Auswählen', icon:I.eye, fn:()=>toggleSel(id)},
     {label:'Duplizieren', icon:I.copy, fn:()=>duplicateTask(id)},
     'hr',
     {label:'Archivieren', icon:I.archive, fn:()=>archiveTask(id)},
@@ -1510,13 +1716,32 @@ function wireDnD(){
 /* =================== AUFGABEN-MODAL =================== */
 let M = null; // Arbeitskopie der Aufgabe im Modal
 let mIsNew = false;
+let mOpen = {};  // welche Bereiche sind aufgeklappt
 
 function openTaskModal(id, preset){
   closeMenu();
   const existing = id ? task(id) : null;
   mIsNew = !existing;
   M = existing ? JSON.parse(JSON.stringify(existing)) : newTaskObj(preset);
+  if(preset && preset._lock) M._lock = true;
+  mOpen = { details: mIsNew, check: (M.checklist||[]).length>0 && !mIsNew, att:false, links:false, comments:false, hist:false };
   renderTaskModal();
+}
+function mToggleSec(key){
+  mOpen[key] = !mOpen[key];
+  renderTaskModal(true);
+}
+const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>';
+function sec(key, icon, label, badge, summary, body){
+  return `
+  <div class="sec ${mOpen[key]?'open':''}">
+    <button class="sec-head" type="button" onclick="mToggleSec('${key}')">
+      ${icon}<span>${label}</span>${badge||''}
+      ${!mOpen[key]&&summary?`<span class="summary">${summary}</span>`:''}
+      ${CHEV}
+    </button>
+    <div class="sec-body">${body}</div>
+  </div>`;
 }
 
 function renderTaskModal(keepScroll){
@@ -1533,12 +1758,18 @@ function renderTaskModal(keepScroll){
       <button class="xbtn" onclick="closeModal()">${I.x}</button>
     </div>
     <div class="modal-body">
-      <div class="form-grid">
+      <div class="form-grid" style="margin-bottom:4px">
         <div class="fld full"><label>Aufgabe / Titel *</label>
           <input id="m_title" value="${esc(t.title)}" placeholder="z. B. Startseite REENMA überarbeiten" oninput="M.title=this.value"></div>
         <div class="fld full"><label>Beschreibung</label>
           <textarea id="m_desc" placeholder="Details zur Aufgabe …" oninput="M.desc=this.value">${esc(t.desc)}</textarea></div>
+      </div>
 
+      ${t._lock && t.customerId ? `<div style="margin:10px 0 2px"><span class="ctx-chip">${I.users} ${esc(customer(t.customerId)?.name||'')}${project(t.projectId)?` · ${esc(project(t.projectId).name)}`:''}</span></div>`:''}
+
+      ${sec('details', I.gear, 'Details', '', detailSummary(t), `
+      <div class="form-grid">
+        ${!t._lock ? `
         <div class="fld"><label>Kunde</label>
           <select onchange="M.customerId=this.value;M.projectId='';renderTaskModal(true)">
             <option value="">– Kein Kunde –</option>
@@ -1548,7 +1779,7 @@ function renderTaskModal(keepScroll){
           <select onchange="M.projectId=this.value" ${!t.customerId?'disabled':''}>
             <option value="">– Kein Projekt –</option>
             ${projs.map(p=>`<option value="${p.id}" ${t.projectId===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}
-          </select></div>
+          </select></div>`:''}
 
         <div class="fld"><label>Aufgabentyp</label>
           <select onchange="M.typ=this.value">
@@ -1558,7 +1789,7 @@ function renderTaskModal(keepScroll){
         <div class="fld"><label>Verantwortlich</label>
           <select onchange="M.assignee=this.value">
             <option value="">– Niemand –</option>
-            ${S.settings.employees.map(e=>`<option ${t.assignee===e?'selected':''}>${esc(e)}</option>`).join('')}
+            ${empNames().map(e=>`<option ${t.assignee===e?'selected':''}>${esc(e)}</option>`).join('')}
           </select></div>
 
         <div class="fld"><label>Priorität</label>
@@ -1598,64 +1829,56 @@ function renderTaskModal(keepScroll){
             ${CARD_COLORS.map(col=>`<div class="swatch ${col===(t.color||'')?'sel':''} ${col?'':'none'}" style="${col?`background:${col}`:''}" title="${col||'Keine'}"
               onclick="M.color='${col}';renderTaskModal(true)"></div>`).join('')}
           </div></div>
-      </div>
+      </div>`)}
 
-      <div class="subsection">
-        <h3>${I.check} Checkliste / Unteraufgaben ${chkProgress(t)}</h3>
+      ${sec('check', I.check.replace('stroke-width="3"','stroke-width="2.5"'), 'Checkliste', chkProgress(t), '', `
+        ${(t.checklist||[]).length?`<div class="chk-progress"><span class="progressbar" style="max-width:180px"><i style="width:${Math.round((t.checklist.filter(i=>i.done).length/t.checklist.length)*100)}%"></i></span>${t.checklist.filter(i=>i.done).length} von ${t.checklist.length} erledigt</div>`:''}
         <div id="m_check">${(t.checklist||[]).map((i,ix)=>`
           <div class="checklist-item ${i.done?'done':''}">
-            <input type="checkbox" ${i.done?'checked':''} style="width:16px;height:16px;accent-color:var(--green)" onchange="M.checklist[${ix}].done=this.checked;renderTaskModal(true)">
+            <button class="cbox" type="button" onclick="M.checklist[${ix}].done=!M.checklist[${ix}].done;renderTaskModal(true)">${i.done?I.check:''}</button>
             <span>${esc(i.text)}</span>
             <button class="rm" onclick="M.checklist.splice(${ix},1);renderTaskModal(true)">${I.x}</button>
           </div>`).join('')}</div>
         <div class="addline">
           <input id="m_newcheck" placeholder="Neuer Punkt (z. B. Texte, Bilder, mobile Ansicht …)" onkeydown="if(event.key==='Enter'){addCheckItem()}">
           <button class="btn btn-sm" onclick="addCheckItem()">${I.plus}</button>
-        </div>
-      </div>
+        </div>`)}
 
-      <div class="subsection">
-        <h3>${I.paper} Anhänge &amp; Bilder <span class="spacer"></span>
-          <button class="btn btn-sm" onclick="byId('m_file').click()">${I.upload} Datei wählen</button>
-          <input type="file" id="m_file" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.zip" style="display:none" onchange="addAttachments(this.files)">
-        </h3>
+      ${sec('att', I.paper, 'Anhänge & Bilder', (t.attachments||[]).length?`<span class="badge b-open">${t.attachments.length}</span>`:'', '', `
         <div class="att-grid">${(t.attachments||[]).map((a,ix)=>`
           <div class="att">
             <div class="thumb" onclick="openAttachment(${ix})">${(a.url||a.dataUrl) && a.type.startsWith('image')?`<img src="${esc(a.url||a.dataUrl)}" alt="" loading="lazy">`:I.file}</div>
             <div class="nm" title="${esc(a.name)}">${esc(a.name)}</div>
             <button class="rm" onclick="rmAttachment(${ix})">${I.x}</button>
           </div>`).join('') || '<span style="color:var(--grey);font-size:12.5px">Noch keine Anhänge. Bilder werden als Vorschau angezeigt.</span>'}</div>
-      </div>
+        <div style="margin-top:12px">
+          <button class="btn btn-sm" onclick="byId('m_file').click()">${I.upload} Datei auswählen</button>
+          <input type="file" id="m_file" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.zip" style="display:none" onchange="addAttachments(this.files)">
+        </div>`)}
 
-      <div class="subsection">
-        <h3>${I.link} Links (Google Drive &amp; Co.)</h3>
+      ${sec('links', I.link, 'Links (Google Drive & Co.)', (t.links||[]).length?`<span class="badge b-open">${t.links.length}</span>`:'', '', `
         ${(t.links||[]).map((l,ix)=>`
           <div class="linkrow">${I.link}<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title||l.url)}</a>
           <button class="rm" style="background:none;border:none;color:var(--light);cursor:pointer" onclick="M.links.splice(${ix},1);renderTaskModal(true)">${I.x}</button></div>`).join('')}
         <div class="addline">
           <input id="m_newlink" placeholder="https://drive.google.com/…" onkeydown="if(event.key==='Enter'){addLink()}">
           <button class="btn btn-sm" onclick="addLink()">${I.plus}</button>
-        </div>
-      </div>
+        </div>`)}
 
-      ${!mIsNew?`
-      <div class="subsection">
-        <h3>${I.comment} Kommentare (${(t.comments||[]).length})</h3>
+      ${!mIsNew ? sec('comments', I.comment, 'Kommentare', (t.comments||[]).length?`<span class="badge b-open">${t.comments.length}</span>`:'', '', `
         ${(t.comments||[]).map(cm=>`
           <div class="comment">
-            <span class="avatar">${initials(cm.author)}</span>
+            <span class="avatar" style="background:${empColor(cm.author)}">${initials(cm.author)}</span>
             <div class="bubble"><div class="who">${esc(cm.author)}<span class="when">${fmtDateTime(cm.at)}</span></div>${esc(cm.text)}</div>
           </div>`).join('') || '<span style="color:var(--grey);font-size:12.5px">Noch keine Kommentare.</span>'}
         <div class="addline">
           <input id="m_newcomment" placeholder="Kommentar schreiben … (als ${esc(curUser())})" onkeydown="if(event.key==='Enter'){addComment()}">
           <button class="btn btn-sm btn-primary" onclick="addComment()">Senden</button>
-        </div>
-      </div>
-      <div class="subsection">
-        <h3>${I.clock} Verlauf</h3>
-        ${(t.history||[]).slice(0,12).map(h=>`
-          <div class="histrow"><span class="when">${fmtDateTime(h.at)}</span><div><b>${esc(h.user)}</b> ${esc(h.text)}</div></div>`).join('') || '<span style="color:var(--grey);font-size:12.5px">Noch kein Verlauf.</span>'}
-      </div>`:''}
+        </div>`) : ''}
+
+      ${!mIsNew ? sec('hist', I.clock, 'Verlauf', '', '', `
+        ${(t.history||[]).slice(0,15).map(h=>`
+          <div class="histrow"><span class="when">${fmtDateTime(h.at)}</span><div><b>${esc(h.user)}</b> ${esc(h.text)}</div></div>`).join('') || '<span style="color:var(--grey);font-size:12.5px">Noch kein Verlauf.</span>'}`) : ''}
     </div>
     <div class="modal-foot">
       ${!mIsNew?`
@@ -1668,6 +1891,15 @@ function renderTaskModal(keepScroll){
     </div>
   </div>`);
   if(scrollPos){ const mb = byId('modalRoot').lastElementChild.querySelector('.modal-body'); if(mb) mb.scrollTop = scrollPos; }
+}
+function detailSummary(t){
+  const parts = [];
+  parts.push(`<span class="badge b-prio-${t.prio}">${t.prio}</span>`);
+  parts.push(statusBadge(t.status));
+  const dl = nextDeadline(t);
+  if(dl) parts.push(`<span class="badge ${daysDiff(dl)<0&&t.status!=='erledigt'?'b-overdue':'b-open'}">${fmtDate(dl)}</span>`);
+  if(t.assignee) parts.push(`<span class="badge b-label">${esc(t.assignee)}</span>`);
+  return parts.join('');
 }
 function chkProgress(t){
   const tot=(t.checklist||[]).length;
@@ -1786,6 +2018,7 @@ function mToggleDone(){
 }
 function saveTaskModal(){
   if(!M.title.trim()){ toast('Bitte einen Titel eingeben.', true); return; }
+  delete M._lock;
   if(mIsNew){
     logH(M,'hat die Aufgabe erstellt');
     if(M.status==='erledigt'){ M.completedAt=Date.now(); }
@@ -1957,14 +2190,22 @@ function toggleNotifs(ev){
   }));
 }
 
-/* =================== BAUSTEINE =================== */
+/* =================== BAUSTEINE (bearbeitbare Vorlagen) =================== */
+function bausteinList(){ return (S.bausteine && S.bausteine.length) ? S.bausteine : []; }
+
+let lastBsCust = null;
 function openBausteinModal(customerId){
+  lastBsCust = customerId || null;
   const sel = new Set();
+  const list = bausteinList();
+  const cats = [...new Set(list.map(b=>b.cat||'Allgemein'))];
   const ov = openModal(`
   <div class="modal">
-    <div class="modal-head"><h2>${I.puzzle}&nbsp; Bausteine hinzufügen</h2><button class="xbtn" onclick="closeModal()">${I.x}</button></div>
+    <div class="modal-head"><h2>${I.puzzle}&nbsp; Bausteine</h2>
+      <button class="btn btn-sm" onclick="openBausteinEditor()">${I.plus} Neuer Baustein</button>
+      <button class="xbtn" onclick="closeModal()">${I.x}</button></div>
     <div class="modal-body">
-      <p style="color:var(--grey);font-size:13px;margin-bottom:14px">Leistungen aus dem PlanVision3D-Angebot als fertige Aufgaben (inkl. Checkliste) anlegen.</p>
+      <p style="color:var(--grey);font-size:13px;margin-bottom:14px">Wiederkehrende Leistungen als fertige Aufgaben inkl. gespeicherter Checkliste anlegen. Über den Stift bearbeitest du die Vorlage.</p>
       <div class="form-grid" style="margin-bottom:16px">
         <div class="fld"><label>Kunde</label>
           <select id="bs_cust">
@@ -1973,14 +2214,16 @@ function openBausteinModal(customerId){
           </select></div>
         <div class="fld"><label>Interne Deadline (optional)</label><input type="date" id="bs_deadline"></div>
       </div>
-      ${[...new Set(BAUSTEINE.map(b=>b.cat))].map(cat=>`
+      ${list.length ? cats.map(cat=>`
         <div class="bstn-cat"><h3>${esc(cat)}</h3>
-        ${BAUSTEINE.map((b,ix)=>b.cat!==cat?'':`
+        ${list.map((b,ix)=> (b.cat||'Allgemein')!==cat?'':`
           <label class="bstn" data-ix="${ix}">
             <input type="checkbox">
-            <div style="flex:1"><b>${esc(b.name)}</b><span>${esc(b.desc)} · Typ: ${b.typ}</span></div>
+            <div style="flex:1"><b>${esc(b.name)}</b><span>${esc(b.desc||'')}${b.typ?` · Typ: ${esc(b.typ)}`:''}${(b.check||[]).length?` · ${b.check.length} Checklistenpunkte`:''}</span></div>
+            <button class="btn btn-sm btn-ghost" style="border:none" title="Vorlage bearbeiten" onclick="event.preventDefault();event.stopPropagation();openBausteinEditor('${b.id}')">${I.edit}</button>
           </label>`).join('')}
-        </div>`).join('')}
+        </div>`).join('')
+      : `<div class="empty"><h3>Noch keine Bausteine</h3>Lege mit „Neuer Baustein“ deine erste Vorlage an.</div>`}
     </div>
     <div class="modal-foot">
       <span class="spacer"></span>
@@ -1988,8 +2231,9 @@ function openBausteinModal(customerId){
       <button class="btn btn-primary" id="bs_add">Aufgaben anlegen (<span id="bs_cnt">0</span>)</button>
     </div>
   </div>`);
-  ov.querySelectorAll('.bstn').forEach(el=>{
-    el.querySelector('input').addEventListener('change', e=>{
+  ov.querySelectorAll('.bstn input[type=checkbox]').forEach(inp=>{
+    inp.addEventListener('change', e=>{
+      const el = inp.closest('.bstn');
       const ix = +el.dataset.ix;
       if(e.target.checked){ sel.add(ix); el.classList.add('sel'); } else { sel.delete(ix); el.classList.remove('sel'); }
       byId('bs_cnt').textContent = sel.size;
@@ -2000,10 +2244,10 @@ function openBausteinModal(customerId){
     const custId = byId('bs_cust').value;
     const dl = byId('bs_deadline').value;
     sel.forEach(ix=>{
-      const b = BAUSTEINE[ix];
+      const b = list[ix];
       const t = newTaskObj({
-        title:b.name, desc:b.desc, customerId:custId, typ:b.typ, deadlineIntern:dl,
-        labels:[b.cat], checklist:b.check.map(c=>({id:uid(), text:c, done:false}))
+        title:b.name, desc:b.desc||'', customerId:custId, typ:b.typ||'', deadlineIntern:dl,
+        labels:[b.cat||'Baustein'], checklist:(b.check||[]).map(c=>({id:uid(), text:c, done:false}))
       });
       logH(t, 'hat die Aufgabe aus Baustein „'+b.name+'“ erstellt');
       S.tasks.push(t);
@@ -2012,6 +2256,62 @@ function openBausteinModal(customerId){
     if(custId){ go('kunde', custId); } else { go('tasks'); }
     toast(sel.size+' Aufgabe(n) aus Bausteinen angelegt.');
   };
+}
+
+function openBausteinEditor(id){
+  const b = id ? S.bausteine.find(x=>x.id===id) : null;
+  const cats = [...new Set(bausteinList().map(x=>x.cat).filter(Boolean))];
+  openModal(`
+  <div class="modal medium">
+    <div class="modal-head"><h2>${b?'Baustein bearbeiten':'Neuer Baustein'}</h2><button class="xbtn" onclick="closeModal()">${I.x}</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="fld full"><label>Name der Vorlage *</label>
+          <input id="be_name" value="${esc(b?.name||'')}" placeholder="z. B. Wohnungsfinder erstellen"></div>
+        <div class="fld"><label>Kategorie</label>
+          <input id="be_cat" value="${esc(b?.cat||'')}" list="be_cats" placeholder="z. B. Präsentation">
+          <datalist id="be_cats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+        <div class="fld"><label>Aufgabentyp</label>
+          <select id="be_typ">
+            <option value="">– Typ wählen –</option>
+            ${TASK_TYPES.map(x=>`<option ${b?.typ===x?'selected':''}>${x}</option>`).join('')}
+          </select></div>
+        <div class="fld full"><label>Beschreibung</label>
+          <textarea id="be_desc" placeholder="Kurze Beschreibung der Leistung …">${esc(b?.desc||'')}</textarea></div>
+        <div class="fld full"><label>Checkliste (ein Punkt pro Zeile)</label>
+          <textarea id="be_check" rows="6" placeholder="Marketinggrundrisse anfordern&#10;Ansichtsbild rendern&#10;Wohnungsdaten erfassen&#10;Einbindung Webseite&#10;Kundenfreigabe">${esc((b?.check||[]).join('\n'))}</textarea></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      ${b?`<button class="btn btn-sm btn-danger" onclick="deleteBaustein('${b.id}')">${I.trash} Vorlage löschen</button>`:''}
+      <span class="spacer"></span>
+      <button class="btn" onclick="closeModal()">Abbrechen</button>
+      <button class="btn btn-primary" id="be_save">${b?'Speichern':'Vorlage anlegen'}</button>
+    </div>
+  </div>`);
+  byId('be_save').onclick = ()=>{
+    const name = byId('be_name').value.trim();
+    if(!name){ toast('Bitte einen Namen eingeben.', true); return; }
+    const data = {
+      cat: byId('be_cat').value.trim() || 'Allgemein',
+      name,
+      desc: byId('be_desc').value.trim(),
+      typ: byId('be_typ').value,
+      check: byId('be_check').value.split('\n').map(s=>s.trim()).filter(Boolean)
+    };
+    if(b){ Object.assign(b, data); toast('Baustein gespeichert.'); }
+    else { S.bausteine.push(Object.assign({id:uid()}, data)); toast('Baustein angelegt.'); }
+    save(); closeAllModals();
+    openBausteinModal(lastBsCust);
+  };
+  setTimeout(()=>byId('be_name').focus(), 50);
+}
+function deleteBaustein(id){
+  const b = S.bausteine.find(x=>x.id===id);
+  confirmDlg('Baustein löschen?', `Vorlage „${b?.name}“ löschen? Bereits erstellte Aufgaben bleiben erhalten.`, 'Löschen', ()=>{
+    S.bausteine = S.bausteine.filter(x=>x.id!==id);
+    save(); closeAllModals(); openBausteinModal(lastBsCust);
+  });
 }
 </script>
 <script>
@@ -2134,8 +2434,9 @@ function extractPositions(lines){
 function showPdfPositions(result, customerId, fileName){
   closeModal();
   const {positions, angebotsNr, firma} = result;
+  const pool = (S.bausteine && S.bausteine.length) ? S.bausteine : BAUSTEINE;
   const catOf = title=>{
-    const b = BAUSTEINE.find(b=> title.toLowerCase().includes(b.name.toLowerCase().slice(0,10)) || b.name.toLowerCase().includes(title.toLowerCase().slice(0,10)));
+    const b = pool.find(b=> title.toLowerCase().includes(b.name.toLowerCase().slice(0,10)) || b.name.toLowerCase().includes(title.toLowerCase().slice(0,10)));
     return b || null;
   };
   openModal(`
@@ -2231,7 +2532,7 @@ function importData(file){
       const data = JSON.parse(e.target.result);
       if(!data || !Array.isArray(data.tasks)) throw new Error('Format nicht erkannt');
       confirmDlg('Daten importieren?', `Import ersetzt die aktuellen Daten (${data.customers?.length||0} Kunden, ${data.tasks.length} Aufgaben). Fortfahren?`, 'Importieren', ()=>{
-        S = Object.assign(defaultState(), data);
+        S = normalizeState(Object.assign(defaultState(), data));
         save(); render(); toast('Daten importiert.');
       });
     }catch(err){ toast('Import fehlgeschlagen: '+err.message, true); }
@@ -2240,11 +2541,16 @@ function importData(file){
 }
 
 /* =================== DEMO-DATEN beim ersten Start =================== */
+function seedBausteine(){
+  S.bausteine = BAUSTEINE.map(b=>({
+    id:uid(), cat:b.cat, name:b.name, desc:b.desc, typ:b.typ, check:[...b.check]
+  }));
+}
 function seedIfEmpty(){
   if(S.customers.length || S.tasks.length) return;
   if(localStorage.getItem(LS_KEY+'_seeded')) return;
   localStorage.setItem(LS_KEY+'_seeded','1');
-  S.settings.employees = ['Hossein','Mitarbeiter A'];
+  S.settings.employees = [{name:'Hossein', color:'#E95325'}, {name:'Mitarbeiter A', color:'#3572b0'}];
   S.settings.currentUser = 'Hossein';
   const c1 = {id:uid(), name:'REENMA GmbH', company:'REENMA GmbH', contact:'Herr Reenma', email:'', phone:'',
     notes:'Beispielkunde – kann gelöscht werden.', color:'#E95325', archived:false, createdAt:Date.now()};
@@ -2290,6 +2596,7 @@ function bootApp(){
     settled = true;
     MODE = 'offline';
     seedIfEmpty();
+    if(!S.bausteine.length){ seedBausteine(); cacheLocal(); }
     render();
     toast('Offline-Modus: keine Verbindung zu Firebase – Daten nur auf diesem Gerät.', true);
   };
