@@ -61,10 +61,12 @@ body.sb-mini .brand{justify-content:center;padding:22px 8px 18px}
 .brand-logo{width:38px;height:38px;flex:none;display:grid;place-items:center;background:var(--orange);border-radius:10px;font-weight:800;font-size:16px;color:#fff}
 .brand-name{font-weight:800;font-size:15px;letter-spacing:.4px;line-height:1.15}
 .brand-name small{display:block;font-weight:500;font-size:10px;color:var(--light);letter-spacing:1.6px;text-transform:uppercase}
-.sb-toggle{position:absolute;top:86px;right:-13px;width:26px;height:26px;border-radius:99px;border:1px solid var(--lighter);background:var(--white);color:var(--grey);display:grid;place-items:center;box-shadow:var(--shadow);z-index:5}
-.sb-toggle:hover{color:var(--orange)}
-.sb-toggle svg{width:13px;height:13px;transition:transform .2s}
-body.sb-mini .sb-toggle svg{transform:rotate(180deg)}
+.sb-collapse{display:flex;align-items:center;gap:10px;margin:4px 10px;padding:9px 12px;border:none;border-radius:9px;background:none;color:#7a7c76;font-size:12.5px;font-weight:600;width:calc(100% - 20px)}
+.sb-collapse:hover{background:var(--dark2);color:#d8d9d9}
+.sb-collapse svg{width:16px;height:16px;transition:transform .2s}
+body.sb-mini .sb-collapse{justify-content:center;padding:9px 0;width:100%;margin:4px 0}
+body.sb-mini .sb-collapse span{display:none}
+body.sb-mini .sb-collapse svg{transform:rotate(180deg)}
 body.sb-mini .nav-item{justify-content:center;padding:12px 0}
 body.sb-mini .nav-item span:not(.count){display:none}
 body.sb-mini .nav-item .count{position:absolute;top:4px;right:10px;padding:0 6px;font-size:10px}
@@ -107,9 +109,9 @@ body.sb-mini .sidebar-foot{display:none}
 .iconbtn svg{width:18px;height:18px;color:var(--dark)}
 .iconbtn .dot{position:absolute;top:-4px;right:-4px;background:var(--orange);color:#fff;font-size:10px;font-weight:700;min-width:17px;height:17px;border-radius:99px;display:grid;place-items:center;padding:0 4px}
 
-/* Content – mittig mit symmetrischem Seitenabstand */
-.content{padding:26px 30px 90px;flex:1;min-width:0;width:100%;max-width:1360px;margin:0 auto}
-@media(min-width:1500px){ .main{margin-right:var(--sidebar-w)} }
+/* Content – mittig mit symmetrischem Seitenabstand (gilt NICHT für den Header) */
+.content{padding:26px 40px 90px;flex:1;min-width:0;width:100%;max-width:1400px;margin:0 auto}
+.topbar{padding:10px 40px}
 .view-head{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
 .view-title{font-size:22px;font-weight:800;letter-spacing:-.2px}
 .view-sub{color:var(--grey);font-size:13px;width:100%;margin-top:-6px}
@@ -172,7 +174,10 @@ body.sb-mini .sidebar-foot{display:none}
 .b-label{background:#eceeee;color:#4c4f4f}
 .b-approved{background:var(--green-soft);color:var(--green)}
 
-/* Filter bar */
+/* Toolbar (kompakt) + Filter bar */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar .spacer{flex:1}
+.toolbar .badge{margin-left:2px}
 .filterbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--white);border:1px solid var(--lighter);border-radius:var(--radius);padding:10px 12px;margin-bottom:16px}
 .filterbar select,.filterbar input{padding:7px 10px;border:1.5px solid var(--lighter);border-radius:8px;background:var(--bg);font-size:12.5px;max-width:170px}
 .filterbar select:focus,.filterbar input:focus{outline:none;border-color:var(--orange)}
@@ -192,15 +197,15 @@ body.sb-mini .sidebar-foot{display:none}
 .tcard{background:var(--white);border-radius:10px;box-shadow:var(--shadow);padding:11px 12px;cursor:pointer;border-left:4px solid transparent;position:relative}
 .tcard:hover{box-shadow:var(--shadow-lg)}
 .tcard.dragging{opacity:.45}
-.tcard h4{font-size:13.5px;margin:3px 52px 4px 0;line-height:1.3}
+.tcard h4{font-size:13.5px;margin:3px 56px 4px 0;line-height:1.3}
+.tcard-badges{padding-right:56px}
 .tcard .desc{color:var(--grey);font-size:12px;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tcard-badges{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:2px}
 .tcard-foot{display:flex;align-items:center;gap:7px;margin-top:8px;flex-wrap:wrap}
 .tcard-foot .avatar{width:24px;height:24px;font-size:10px}
 .tcard-foot .meta{color:var(--grey);font-size:11.5px;display:inline-flex;align-items:center;gap:4px}
 .tcard-foot .meta svg{width:12px;height:12px}
-.tcard .kebab{top:5px;right:5px}
-.tcard .donechk{position:absolute;top:9px;right:32px;width:19px;height:19px;border:2px solid var(--light);border-radius:6px;background:#fff;display:grid;place-items:center;color:#fff}
+.tcard .kebab{top:6px;right:6px}
 .tcard .donechk:hover{border-color:var(--green)}
 .tcard .donechk.on{background:var(--green);border-color:var(--green)}
 .tcard .donechk svg{width:12px;height:12px}
@@ -273,8 +278,17 @@ body.sb-mini .sidebar-foot{display:none}
 .sec.open .sec-head .chev{transform:rotate(180deg)}
 .sec-head .summary{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap;font-weight:400;text-transform:none;letter-spacing:0}
 .sec-head .summary+.chev{margin-left:8px}
+.sec.open .sec-head .summary{display:none}
 .sec-body{display:none;padding:14px;border-top:1px solid var(--lighter)}
 .sec.open .sec-body{display:block}
+
+/* Schlichte Abschnitte (immer sichtbar, kein Klapp-Mechanismus) */
+.psec{margin-top:16px;padding-top:14px;border-top:1px solid var(--lighter)}
+.psec-head{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#5c6060;margin-bottom:11px}
+.psec-head>svg:first-child{width:15px;height:15px;color:var(--orange)}
+.psec-head .badge{margin-left:2px}
+.notiz-area{width:100%;min-height:80px;padding:10px 12px;border:1.5px solid var(--lighter);border-radius:10px;background:var(--bg);resize:vertical;font-size:13.5px;line-height:1.5}
+.notiz-area:focus{outline:none;border-color:var(--orange);background:#fff}
 .sec-actions{display:flex;gap:6px;margin-left:8px}
 .ctx-chip{display:inline-flex;align-items:center;gap:7px;background:var(--bg);border:1px solid var(--lighter);border-radius:99px;padding:6px 13px;font-size:12.5px;font-weight:600;color:#4c4f4f}
 .ctx-chip svg{width:13px;height:13px;color:var(--orange)}
@@ -294,12 +308,12 @@ body.sb-mini .sidebar-foot{display:none}
 .chk-progress{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12px;color:var(--grey);font-weight:600}
 
 /* Mehrfachauswahl */
-.selchk{position:absolute;top:9px;left:9px;width:19px;height:19px;border:2px solid var(--light);border-radius:99px;background:#fff;display:grid;place-items:center;color:#fff;opacity:0;transition:.12s;z-index:2}
+.selchk{position:absolute;top:8px;right:34px;width:19px;height:19px;border:2px solid var(--light);border-radius:99px;background:#fff;display:grid;place-items:center;color:#fff;opacity:0;transition:.12s;z-index:2}
 .tcard:hover .selchk,.trow:hover .selchk{opacity:1}
 .selchk.on{opacity:1;background:var(--orange);border-color:var(--orange)}
 .selchk svg{width:11px;height:11px}
 .tcard.selected{outline:2px solid var(--orange);outline-offset:-1px}
-.trow .selchk{position:static;opacity:1}
+.trow .selchk{position:static}
 .trow.selected{outline:2px solid var(--orange);outline-offset:-1px}
 body.selecting .selchk{opacity:1}
 .bulkbar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:90;background:var(--dark);color:#fff;border-radius:14px;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:6px;padding:9px 12px;flex-wrap:wrap;max-width:calc(100vw - 24px);animation:pop .15s ease}
@@ -404,12 +418,20 @@ body.selecting .selchk{opacity:1}
 .toast button{background:none;border:none;color:var(--orange);font-weight:700}
 
 /* Login */
-.authgate{position:fixed;inset:0;z-index:400;background:linear-gradient(150deg,var(--dark) 0%,var(--dark2) 55%,#3c3c38 100%);display:grid;place-items:center;padding:18px}
-.auth-card{background:var(--white);border-radius:18px;box-shadow:var(--shadow-lg);padding:0 0 26px;width:100%;max-width:400px;animation:pop .18s ease;overflow:hidden}
-.auth-logo{background:var(--dark);padding:30px 34px;margin-bottom:22px;border-bottom:4px solid var(--orange)}
+.authgate{position:fixed;inset:0;z-index:400;background:#0f0f0e;display:grid;place-items:center;padding:18px}
+.auth-card{background:var(--dark);border:1px solid #34342f;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.5);padding:0 0 28px;width:100%;max-width:400px;animation:pop .18s ease;overflow:hidden}
+.auth-logo{padding:34px 34px 24px;margin-bottom:22px;border-bottom:3px solid var(--orange)}
 .auth-logo img{width:100%;height:auto;display:block}
 .auth-card .fld,.auth-card>p,.auth-card>button,.auth-card>div{margin-left:28px;margin-right:28px}
 .auth-card button.btn{width:calc(100% - 56px)}
+.auth-card>p{color:var(--light)!important}
+.auth-card .fld label{color:var(--light)}
+.auth-card .fld input{background:#2a2a28;border-color:#3d3d38;color:#fff}
+.auth-card .fld input:focus{background:#2a2a28;border-color:var(--orange)}
+.auth-card .fld input::placeholder{color:#77776f}
+.auth-card .btn-ghost{border-color:#3d3d38;color:var(--light);background:transparent}
+.auth-card .btn-ghost:hover{border-color:var(--grey)}
+.auth-card #lg_foot{color:#67675f!important}
 
 .mob-overlay{display:none}
 @media(max-width:960px){
@@ -439,10 +461,11 @@ body.selecting .selchk{opacity:1}
       <img class="brand-full" src="assets/logo.png" alt="PlanVision3D">
       <img class="brand-mark" src="assets/mark.png" alt="PV">
     </div>
-    <button class="sb-toggle" onclick="toggleMini()" title="Seitenleiste ein-/ausklappen">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
-    </button>
     <nav class="nav" id="nav"></nav>
+    <button class="sb-collapse" onclick="toggleMini()" title="Seitenleiste ein-/ausklappen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+      <span>Einklappen</span>
+    </button>
     <div class="sidebar-foot">PlanVision3D</div>
   </aside>
   <div class="mob-overlay" id="mobOverlay" onclick="toggleSidebar(false)"></div>
@@ -570,6 +593,9 @@ const I = {
   restore:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
   pdf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>',
   folder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.2 3.9A2 2 0 0 0 7.5 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>',
+  note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3h16a1 1 0 0 1 1 1v13l-5 4H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M15 21v-4a1 1 0 0 1 1-1h4M8 8h8M8 12h5"/></svg>',
+  filter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 3H2l8 9.5V19l4 2v-8.5L22 3Z"/></svg>',
+  selectall:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>'
 };
 
@@ -835,6 +861,7 @@ const UI = {
   projTab:'',                // aktives Projekt in der Kundenansicht ('' = alle)
   boardMode:'kanban',        // kanban | liste
   search:'',
+  filtersOpen:false,
   filters:{ kunde:'', mitarbeiter:'', prio:'', typ:'', label:'', showDone:true },
   calY:(new Date()).getFullYear(), calM:(new Date()).getMonth(),
   sel:new Set(),             // Mehrfachauswahl (Task-IDs)
@@ -1212,10 +1239,8 @@ function vKunde(){
       <div style="color:var(--grey);font-size:12.5px">${esc([c.company,c.contact,c.email,c.phone].filter(Boolean).join(' · '))||'&nbsp;'}</div>
     </div>
     <span class="spacer"></span>
-    <button class="btn btn-sm" onclick="openCustomerModal('${c.id}')">${I.edit} Bearbeiten</button>
-    <button class="btn btn-sm" onclick="openBausteinModal('${c.id}')">${I.puzzle} Bausteine</button>
-    <button class="btn btn-sm" onclick="openPdfImport('${c.id}')">${I.pdf} PDF-Import</button>
     <button class="btn btn-primary btn-sm" onclick="openTaskModal(null,{customerId:'${c.id}',projectId:UI.projTab||'',_lock:true})">${I.plus} Aufgabe</button>
+    <button class="btn btn-sm btn-ghost" title="Weitere Aktionen" onclick="kundeMenu(event,'${c.id}')">${I.dots}</button>
   </div>
   <div class="ptabs">
     <button class="ptab ${!UI.projTab?'active':''}" onclick="UI.projTab='';UI.sel.clear();render()">Alle Aufgaben</button>
@@ -1228,6 +1253,17 @@ function vKunde(){
   </div>
   ${filterBar()}
   ${UI.boardMode==='kanban' ? kanban({customerId:c.id, projectId:UI.projTab}) : listView({customerId:c.id, projectId:UI.projTab})}`;
+}
+
+function kundeMenu(ev, id){
+  openMenu(ev, [
+    {label:'Kunde bearbeiten', icon:I.edit, fn:()=>openCustomerModal(id)},
+    {label:'Neues Projekt', icon:I.folder, fn:()=>openProjectModal(id)},
+    {label:'Bausteine hinzufügen', icon:I.puzzle, fn:()=>openBausteinModal(id)},
+    {label:'Angebots-PDF importieren', icon:I.pdf, fn:()=>openPdfImport(id)},
+    'hr',
+    {label:'Kunde archivieren', icon:I.archive, fn:()=>{ const c=customer(id); c.archived=true; save(); go('kunden'); toast('Kunde archiviert.'); }}
+  ]);
 }
 
 /* ---------- Aufgaben (global) ---------- */
@@ -1243,15 +1279,28 @@ function vTasks(){
   ${UI.boardMode==='kanban' ? kanban() : listView()}`;
 }
 
+function currentScope(){
+  if(UI.view==='kunde') return {customerId:UI.customerId, projectId:UI.projTab};
+  return null;
+}
 function filterBar(withKunde){
   const f = UI.filters;
   const labels = allLabels();
+  const activeCount = [withKunde?f.kunde:'', f.mitarbeiter, f.prio, f.typ, f.label, f.showDone?'':'x'].filter(Boolean).length;
+  const scopeList = filteredTasks(currentScope());
+  const allSel = scopeList.length>0 && scopeList.every(t=>UI.sel.has(t.id));
   return `
-  <div class="filterbar">
+  <div class="toolbar">
     <div class="seg">
       <button class="${UI.boardMode==='kanban'?'active':''}" onclick="UI.boardMode='kanban';render()">Kanban</button>
       <button class="${UI.boardMode==='liste'?'active':''}" onclick="UI.boardMode='liste';render()">Liste</button>
     </div>
+    <button class="btn btn-sm ${UI.filtersOpen?'':'btn-ghost'}" onclick="UI.filtersOpen=!UI.filtersOpen;render()">${I.filter} Filter${activeCount?` <span class="badge b-orange">${activeCount}</span>`:''}</button>
+    <button class="btn btn-sm btn-ghost" onclick="selectAllVisible()">${I.selectall} ${allSel?'Auswahl aufheben':'Alle auswählen'}</button>
+    <span class="spacer"></span>
+  </div>
+  ${UI.filtersOpen?`
+  <div class="filterbar">
     ${withKunde?`<select onchange="UI.filters.kunde=this.value;render()">
       <option value="">Alle Kunden</option>
       ${S.customers.filter(c=>!c.archived).map(c=>`<option value="${c.id}" ${f.kunde===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}
@@ -1273,12 +1322,20 @@ function filterBar(withKunde){
       ${labels.map(l=>`<option ${f.label===l?'selected':''}>${esc(l)}</option>`).join('')}
     </select>`:''}
     <label class="chk"><input type="checkbox" ${f.showDone?'checked':''} onchange="UI.filters.showDone=this.checked;render()"> Erledigte zeigen</label>
-    ${(f.kunde||f.mitarbeiter||f.prio||f.typ||f.label||UI.search)?`<button class="btn btn-sm btn-ghost" onclick="resetFilters()">Filter zurücksetzen</button>`:''}
-  </div>`;
+    ${(f.kunde||f.mitarbeiter||f.prio||f.typ||f.label||UI.search)?`<button class="btn btn-sm btn-ghost" onclick="resetFilters()">Zurücksetzen</button>`:''}
+  </div>`:''}`;
 }
 function resetFilters(){
   UI.filters = {kunde:'',mitarbeiter:'',prio:'',typ:'',label:'',showDone:true};
-  UI.search=''; byId('globalSearch').value='';
+  UI.search=''; const gs=byId('globalSearch'); if(gs) gs.value='';
+  render();
+}
+function selectAllVisible(){
+  const list = filteredTasks(currentScope());
+  if(!list.length){ toast('Keine Aufgaben zum Auswählen.'); return; }
+  const allSel = list.every(t=>UI.sel.has(t.id));
+  if(allSel) list.forEach(t=>UI.sel.delete(t.id));
+  else list.forEach(t=>UI.sel.add(t.id));
   render();
 }
 
@@ -1326,7 +1383,6 @@ function tCard(t){
   <div class="tcard ${t.status==='erledigt'?'is-done':''} ${sel?'selected':''}" draggable="true" data-tid="${t.id}"
     style="${t.color?`border-left-color:${t.color}`:''}" onclick="openTaskModal('${t.id}')">
     <button class="selchk ${sel?'on':''}" title="Auswählen" onclick="toggleSel('${t.id}',event)">${I.check}</button>
-    <button class="donechk ${t.status==='erledigt'?'on':''}" title="Abhaken" onclick="event.stopPropagation();toggleDone('${t.id}')">${I.check}</button>
     <button class="kebab" onclick="taskMenu(event,'${t.id}')">${I.dots}</button>
     <div class="tcard-badges">
       <span class="badge b-prio-${t.prio}">${I.flag} ${t.prio}</span>
@@ -1600,7 +1656,7 @@ function openProjectModal(customerId, projectId){
 /* =================== AUFGABEN-AKTIONEN =================== */
 function newTaskObj(preset){
   return Object.assign({
-    id:uid(), title:'', desc:'', customerId:'', projectId:'', typ:'',
+    id:uid(), title:'', desc:'', notizen:'', customerId:'', projectId:'', typ:'',
     prio:'mittel', status:'offen', labels:[], color:'', assignee:curUser(),
     deadlineIntern:'', deadlineKunde:'', aufwand:'', links:[], attachments:[],
     freigabe:'Nicht erforderlich', wiedervorlage:'', recurring:'',
@@ -1716,7 +1772,7 @@ function wireDnD(){
 /* =================== AUFGABEN-MODAL =================== */
 let M = null; // Arbeitskopie der Aufgabe im Modal
 let mIsNew = false;
-let mOpen = {};  // welche Bereiche sind aufgeklappt
+let mDetailsOpen = false;  // nur "Details" ist klappbar
 
 function openTaskModal(id, preset){
   closeMenu();
@@ -1724,114 +1780,117 @@ function openTaskModal(id, preset){
   mIsNew = !existing;
   M = existing ? JSON.parse(JSON.stringify(existing)) : newTaskObj(preset);
   if(preset && preset._lock) M._lock = true;
-  mOpen = { details: mIsNew, check: (M.checklist||[]).length>0 && !mIsNew, att:false, links:false, comments:false, hist:false };
+  mDetailsOpen = mIsNew;   // beim Öffnen bestehender Aufgaben: Details zu
   renderTaskModal();
 }
-function mToggleSec(key){
-  mOpen[key] = !mOpen[key];
-  renderTaskModal(true);
-}
 const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>';
-function sec(key, icon, label, badge, summary, body){
+/* Details klappt rein per CSS-Klasse auf/zu – kein Neu-Rendern, kein Flackern */
+function mToggleDetails(){
+  mDetailsOpen = !mDetailsOpen;
+  const el = document.querySelector('.sec-details');
+  if(el) el.classList.toggle('open', mDetailsOpen);
+}
+/* Schlichter Abschnitt (immer sichtbar) für Checkliste, Notizen, Anhänge … */
+function plainSec(icon, label, badge, body){
   return `
-  <div class="sec ${mOpen[key]?'open':''}">
-    <button class="sec-head" type="button" onclick="mToggleSec('${key}')">
-      ${icon}<span>${label}</span>${badge||''}
-      ${!mOpen[key]&&summary?`<span class="summary">${summary}</span>`:''}
-      ${CHEV}
-    </button>
-    <div class="sec-body">${body}</div>
+  <div class="psec">
+    <div class="psec-head">${icon}<span>${label}</span>${badge||''}</div>
+    <div class="psec-body">${body}</div>
   </div>`;
 }
 
-function renderTaskModal(keepScroll){
+function taskModalInner(){
   const t = M;
   const projs = S.projects.filter(p=>p.customerId===t.customerId && !p.archived);
-  const prevOv = byId('modalRoot').lastElementChild;
-  const scrollPos = keepScroll && prevOv ? prevOv.querySelector('.modal-body')?.scrollTop : 0;
-  if(prevOv) prevOv.remove();
-  openModal(`
-  <div class="modal">
+  return `
     <div class="modal-head">
       <h2>${mIsNew?'Neue Aufgabe':'Aufgabe bearbeiten'}</h2>
       ${!mIsNew?`<button class="btn btn-sm ${t.status==='erledigt'?'':'btn-ghost'}" style="${t.status==='erledigt'?'background:var(--green-soft);color:var(--green)':''}" onclick="mToggleDone()">${I.check} ${t.status==='erledigt'?'Erledigt':'Abhaken'}</button>`:''}
       <button class="xbtn" onclick="closeModal()">${I.x}</button>
     </div>
     <div class="modal-body">
-      <div class="form-grid" style="margin-bottom:4px">
+      <div class="form-grid" style="margin-bottom:2px">
         <div class="fld full"><label>Aufgabe / Titel *</label>
           <input id="m_title" value="${esc(t.title)}" placeholder="z. B. Startseite REENMA überarbeiten" oninput="M.title=this.value"></div>
         <div class="fld full"><label>Beschreibung</label>
           <textarea id="m_desc" placeholder="Details zur Aufgabe …" oninput="M.desc=this.value">${esc(t.desc)}</textarea></div>
       </div>
 
-      ${t._lock && t.customerId ? `<div style="margin:10px 0 2px"><span class="ctx-chip">${I.users} ${esc(customer(t.customerId)?.name||'')}${project(t.projectId)?` · ${esc(project(t.projectId).name)}`:''}</span></div>`:''}
+      ${t._lock && t.customerId ? `<div style="margin:8px 0 2px"><span class="ctx-chip">${I.users} ${esc(customer(t.customerId)?.name||'')}${project(t.projectId)?` · ${esc(project(t.projectId).name)}`:''}</span></div>`:''}
 
-      ${sec('details', I.gear, 'Details', '', detailSummary(t), `
-      <div class="form-grid">
-        ${!t._lock ? `
-        <div class="fld"><label>Kunde</label>
-          <select onchange="M.customerId=this.value;M.projectId='';renderTaskModal(true)">
-            <option value="">– Kein Kunde –</option>
-            ${S.customers.filter(c=>!c.archived||c.id===t.customerId).map(c=>`<option value="${c.id}" ${t.customerId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}
-          </select></div>
-        <div class="fld"><label>Projekt</label>
-          <select onchange="M.projectId=this.value" ${!t.customerId?'disabled':''}>
-            <option value="">– Kein Projekt –</option>
-            ${projs.map(p=>`<option value="${p.id}" ${t.projectId===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}
-          </select></div>`:''}
+      <div class="sec sec-details ${mDetailsOpen?'open':''}">
+        <button class="sec-head" type="button" onclick="mToggleDetails()">
+          ${I.gear}<span>Details</span>
+          <span class="summary">${detailSummary(t)}</span>
+          ${CHEV}
+        </button>
+        <div class="sec-body">
+        <div class="form-grid">
+          ${!t._lock ? `
+          <div class="fld"><label>Kunde</label>
+            <select onchange="M.customerId=this.value;M.projectId='';renderTaskModal(true)">
+              <option value="">– Kein Kunde –</option>
+              ${S.customers.filter(c=>!c.archived||c.id===t.customerId).map(c=>`<option value="${c.id}" ${t.customerId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}
+            </select></div>
+          <div class="fld"><label>Projekt</label>
+            <select onchange="M.projectId=this.value" ${!t.customerId?'disabled':''}>
+              <option value="">– Kein Projekt –</option>
+              ${projs.map(p=>`<option value="${p.id}" ${t.projectId===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}
+            </select></div>`:''}
 
-        <div class="fld"><label>Aufgabentyp</label>
-          <select onchange="M.typ=this.value">
-            <option value="">– Typ wählen –</option>
-            ${TASK_TYPES.map(x=>`<option ${t.typ===x?'selected':''}>${x}</option>`).join('')}
-          </select></div>
-        <div class="fld"><label>Verantwortlich</label>
-          <select onchange="M.assignee=this.value">
-            <option value="">– Niemand –</option>
-            ${empNames().map(e=>`<option ${t.assignee===e?'selected':''}>${esc(e)}</option>`).join('')}
-          </select></div>
+          <div class="fld"><label>Aufgabentyp</label>
+            <select onchange="M.typ=this.value">
+              <option value="">– Typ wählen –</option>
+              ${TASK_TYPES.map(x=>`<option ${t.typ===x?'selected':''}>${x}</option>`).join('')}
+            </select></div>
+          <div class="fld"><label>Verantwortlich</label>
+            <select onchange="M.assignee=this.value">
+              <option value="">– Niemand –</option>
+              ${empNames().map(e=>`<option ${t.assignee===e?'selected':''}>${esc(e)}</option>`).join('')}
+            </select></div>
 
-        <div class="fld"><label>Priorität</label>
-          <select onchange="M.prio=this.value">
-            ${PRIORITIES.map(p=>`<option ${t.prio===p?'selected':''}>${p}</option>`).join('')}
-          </select></div>
-        <div class="fld"><label>Status</label>
-          <select onchange="M.status=this.value">
-            ${STATUS.map(s=>`<option value="${s.id}" ${t.status===s.id?'selected':''}>${s.name}</option>`).join('')}
-          </select></div>
+          <div class="fld"><label>Priorität</label>
+            <select onchange="M.prio=this.value">
+              ${PRIORITIES.map(p=>`<option ${t.prio===p?'selected':''}>${p}</option>`).join('')}
+            </select></div>
+          <div class="fld"><label>Status</label>
+            <select onchange="M.status=this.value">
+              ${STATUS.map(s=>`<option value="${s.id}" ${t.status===s.id?'selected':''}>${s.name}</option>`).join('')}
+            </select></div>
 
-        <div class="fld"><label>Interne Deadline</label>
-          <input type="date" value="${t.deadlineIntern}" onchange="M.deadlineIntern=this.value"></div>
-        <div class="fld"><label>Kunden-Deadline</label>
-          <input type="date" value="${t.deadlineKunde}" onchange="M.deadlineKunde=this.value"></div>
+          <div class="fld"><label>Interne Deadline</label>
+            <input type="date" value="${t.deadlineIntern}" onchange="M.deadlineIntern=this.value"></div>
+          <div class="fld"><label>Kunden-Deadline</label>
+            <input type="date" value="${t.deadlineKunde}" onchange="M.deadlineKunde=this.value"></div>
 
-        <div class="fld"><label>Arbeitsaufwand (Stunden)</label>
-          <input type="number" min="0" step="0.5" value="${t.aufwand}" onchange="M.aufwand=this.value"></div>
-        <div class="fld"><label>Freigabestatus Kunde</label>
-          <select onchange="M.freigabe=this.value">
-            ${FREIGABE.map(f=>`<option ${t.freigabe===f?'selected':''}>${f}</option>`).join('')}
-          </select></div>
+          <div class="fld"><label>Arbeitsaufwand (Stunden)</label>
+            <input type="number" min="0" step="0.5" value="${t.aufwand}" onchange="M.aufwand=this.value"></div>
+          <div class="fld"><label>Freigabestatus Kunde</label>
+            <select onchange="M.freigabe=this.value">
+              ${FREIGABE.map(f=>`<option ${t.freigabe===f?'selected':''}>${f}</option>`).join('')}
+            </select></div>
 
-        <div class="fld"><label>Wiedervorlage am</label>
-          <input type="date" value="${t.wiedervorlage}" onchange="M.wiedervorlage=this.value"></div>
-        <div class="fld"><label>Wiederkehrend</label>
-          <select onchange="M.recurring=this.value">
-            ${RECUR.map(r=>`<option value="${r.id}" ${t.recurring===r.id?'selected':''}>${r.name}</option>`).join('')}
-          </select></div>
+          <div class="fld"><label>Wiedervorlage am</label>
+            <input type="date" value="${t.wiedervorlage}" onchange="M.wiedervorlage=this.value"></div>
+          <div class="fld"><label>Wiederkehrend</label>
+            <select onchange="M.recurring=this.value">
+              ${RECUR.map(r=>`<option value="${r.id}" ${t.recurring===r.id?'selected':''}>${r.name}</option>`).join('')}
+            </select></div>
 
-        <div class="fld full"><label>Labels (mit Komma trennen)</label>
-          <input value="${esc((t.labels||[]).join(', '))}" placeholder="z. B. Feedback, Warten auf Kunde"
-            onchange="M.labels=this.value.split(',').map(s=>s.trim()).filter(Boolean)"></div>
+          <div class="fld full"><label>Labels (mit Komma trennen)</label>
+            <input value="${esc((t.labels||[]).join(', '))}" placeholder="z. B. Feedback, Warten auf Kunde"
+              onchange="M.labels=this.value.split(',').map(s=>s.trim()).filter(Boolean)"></div>
 
-        <div class="fld full"><label>Farbige Markierung</label>
-          <div class="color-swatches">
-            ${CARD_COLORS.map(col=>`<div class="swatch ${col===(t.color||'')?'sel':''} ${col?'':'none'}" style="${col?`background:${col}`:''}" title="${col||'Keine'}"
-              onclick="M.color='${col}';renderTaskModal(true)"></div>`).join('')}
-          </div></div>
-      </div>`)}
+          <div class="fld full"><label>Farbige Markierung</label>
+            <div class="color-swatches">
+              ${CARD_COLORS.map(col=>`<div class="swatch ${col===(t.color||'')?'sel':''} ${col?'':'none'}" style="${col?`background:${col}`:''}" title="${col||'Keine'}"
+                onclick="mPickColor('${col}',this)"></div>`).join('')}
+            </div></div>
+        </div>
+        </div>
+      </div>
 
-      ${sec('check', I.check.replace('stroke-width="3"','stroke-width="2.5"'), 'Checkliste', chkProgress(t), '', `
+      ${plainSec(I.check.replace('stroke-width="3"','stroke-width="2.5"'), 'Checkliste', chkProgress(t), `
         ${(t.checklist||[]).length?`<div class="chk-progress"><span class="progressbar" style="max-width:180px"><i style="width:${Math.round((t.checklist.filter(i=>i.done).length/t.checklist.length)*100)}%"></i></span>${t.checklist.filter(i=>i.done).length} von ${t.checklist.length} erledigt</div>`:''}
         <div id="m_check">${(t.checklist||[]).map((i,ix)=>`
           <div class="checklist-item ${i.done?'done':''}">
@@ -1844,7 +1903,10 @@ function renderTaskModal(keepScroll){
           <button class="btn btn-sm" onclick="addCheckItem()">${I.plus}</button>
         </div>`)}
 
-      ${sec('att', I.paper, 'Anhänge & Bilder', (t.attachments||[]).length?`<span class="badge b-open">${t.attachments.length}</span>`:'', '', `
+      ${plainSec(I.note, 'Notizen', '', `
+        <textarea id="m_notizen" class="notiz-area" placeholder="Beliebige Notizen zu dieser Aufgabe …" oninput="M.notizen=this.value">${esc(t.notizen||'')}</textarea>`)}
+
+      ${plainSec(I.paper, 'Anhänge & Bilder', (t.attachments||[]).length?`<span class="badge b-open">${t.attachments.length}</span>`:'', `
         <div class="att-grid">${(t.attachments||[]).map((a,ix)=>`
           <div class="att">
             <div class="thumb" onclick="openAttachment(${ix})">${(a.url||a.dataUrl) && a.type.startsWith('image')?`<img src="${esc(a.url||a.dataUrl)}" alt="" loading="lazy">`:I.file}</div>
@@ -1856,7 +1918,7 @@ function renderTaskModal(keepScroll){
           <input type="file" id="m_file" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.zip" style="display:none" onchange="addAttachments(this.files)">
         </div>`)}
 
-      ${sec('links', I.link, 'Links (Google Drive & Co.)', (t.links||[]).length?`<span class="badge b-open">${t.links.length}</span>`:'', '', `
+      ${plainSec(I.link, 'Links (Google Drive & Co.)', (t.links||[]).length?`<span class="badge b-open">${t.links.length}</span>`:'', `
         ${(t.links||[]).map((l,ix)=>`
           <div class="linkrow">${I.link}<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title||l.url)}</a>
           <button class="rm" style="background:none;border:none;color:var(--light);cursor:pointer" onclick="M.links.splice(${ix},1);renderTaskModal(true)">${I.x}</button></div>`).join('')}
@@ -1865,7 +1927,7 @@ function renderTaskModal(keepScroll){
           <button class="btn btn-sm" onclick="addLink()">${I.plus}</button>
         </div>`)}
 
-      ${!mIsNew ? sec('comments', I.comment, 'Kommentare', (t.comments||[]).length?`<span class="badge b-open">${t.comments.length}</span>`:'', '', `
+      ${!mIsNew ? plainSec(I.comment, 'Kommentare', (t.comments||[]).length?`<span class="badge b-open">${t.comments.length}</span>`:'', `
         ${(t.comments||[]).map(cm=>`
           <div class="comment">
             <span class="avatar" style="background:${empColor(cm.author)}">${initials(cm.author)}</span>
@@ -1876,7 +1938,7 @@ function renderTaskModal(keepScroll){
           <button class="btn btn-sm btn-primary" onclick="addComment()">Senden</button>
         </div>`) : ''}
 
-      ${!mIsNew ? sec('hist', I.clock, 'Verlauf', '', '', `
+      ${!mIsNew ? plainSec(I.clock, 'Verlauf', '', `
         ${(t.history||[]).slice(0,15).map(h=>`
           <div class="histrow"><span class="when">${fmtDateTime(h.at)}</span><div><b>${esc(h.user)}</b> ${esc(h.text)}</div></div>`).join('') || '<span style="color:var(--grey);font-size:12.5px">Noch kein Verlauf.</span>'}`) : ''}
     </div>
@@ -1888,9 +1950,29 @@ function renderTaskModal(keepScroll){
       <span class="spacer"></span>
       <button class="btn" onclick="closeModal()">Abbrechen</button>
       <button class="btn btn-primary" onclick="saveTaskModal()">${mIsNew?'Aufgabe anlegen':'Speichern'}</button>
-    </div>
-  </div>`);
-  if(scrollPos){ const mb = byId('modalRoot').lastElementChild.querySelector('.modal-body'); if(mb) mb.scrollTop = scrollPos; }
+    </div>`;
+}
+
+function renderTaskModal(keepScroll){
+  const inner = taskModalInner();
+  const existing = document.querySelector('.overlay.taskmodal-ov');
+  if(existing){
+    // In-Place aktualisieren – kein neues Overlay, kein Aufblitzen
+    const modal = existing.querySelector('.modal');
+    const body = modal.querySelector('.modal-body');
+    const scrollPos = keepScroll && body ? body.scrollTop : 0;
+    modal.innerHTML = inner;
+    if(scrollPos){ const nb = modal.querySelector('.modal-body'); if(nb) nb.scrollTop = scrollPos; }
+  }else{
+    const ov = openModal(`<div class="modal">${inner}</div>`);
+    ov.classList.add('taskmodal-ov');
+  }
+}
+function mPickColor(col, el){
+  M.color = col;
+  const wrap = el.parentElement;
+  wrap.querySelector('.sel')?.classList.remove('sel');
+  el.classList.add('sel');
 }
 function detailSummary(t){
   const parts = [];
