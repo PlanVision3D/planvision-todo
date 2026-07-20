@@ -18,33 +18,30 @@ Ein Kanban-basiertes Todo-System für Kundenaufträge von **PlanVision3D** – k
 - **PDF-Import**: Angebots-PDF hochladen → Leistungsübersicht wird automatisch erkannt und als Aufgaben (mit Preisen, Angebotsnummer und passenden Checklisten) angelegt
 - Aufgaben **abhaken, duplizieren, archivieren, löschen, bearbeiten**
 
-## Veröffentlichen mit GitHub Pages
+## Firebase (Cloud-Sync, Login, Anhänge, Hosting)
 
-1. Dieses Repo auf GitHub pushen
-2. Auf GitHub: **Settings → Pages → Source: Deploy from a branch → Branch: `main` / root**
-3. Nach ca. 1 Minute ist die App unter `https://<benutzername>.github.io/<repo-name>/` erreichbar
+Die App ist mit dem Firebase-Projekt **planvision-todo** verbunden:
 
-```bash
-git remote add origin https://github.com/<benutzername>/<repo-name>.git
-git push -u origin main
-```
+- **Authentication** (E-Mail/Passwort): Team-Login, nur angemeldete Nutzer haben Zugriff
+- **Firestore**: Echtzeit-Synchronisierung aller Kunden, Projekte und Aufgaben zwischen allen Geräten (inkl. Offline-Cache)
+- **Storage**: Datei- und Bild-Anhänge (Bilder werden vor dem Upload komprimiert, max. 20 MB)
+- **Hosting**: Deployment auf https://planvision-todo.web.app
 
-## Daten & Synchronisierung
+👉 **Einrichtung & Deployment: siehe [ANLEITUNG.md](ANLEITUNG.md)** (Kurzfassung: Authentication + Firestore + Storage in der Console aktivieren, dann `firebase deploy`).
 
-Alle Daten werden **lokal im Browser** gespeichert (localStorage) – es verlässt nichts das Gerät.
-Für den Wechsel zwischen Handy und Computer: **Einstellungen → Daten exportieren (JSON)** und auf dem anderen Gerät importieren.
-
-> Hinweis: Da die Speicherung pro Browser/Gerät erfolgt, gibt es keine automatische Live-Synchronisierung. Die App kann später auf ein Backend (z. B. Firebase/Supabase) umgestellt werden, ohne die Oberfläche zu ändern.
+Ist Firebase nicht erreichbar, läuft die App automatisch im **Offline-Modus** mit lokaler Speicherung; beim ersten Login werden vorhandene lokale Daten automatisch in die Cloud übernommen. Export/Import als JSON (Einstellungen) bleibt als Backup erhalten.
 
 ## Technik
 
 - Eine einzige `index.html` – Vanilla JS, kein Framework, kein Build-Schritt
-- `vendor/` enthält [pdf.js](https://mozilla.github.io/pdf.js/) für den Angebots-Import (lokal gebundelt, kein CDN nötig)
+- Firebase JS SDK v12 als ES-Module vom offiziellen Google-CDN
+- `vendor/` enthält [pdf.js](https://mozilla.github.io/pdf.js/) für den Angebots-Import (lokal gebundelt)
+- Sicherheitsregeln: `firestore.rules`, `storage.rules` (Zugriff nur mit Login)
 - Farbschema: `#E95325` · `#1D1D1B` · `#878787` · `#BBBFBF` · `#FFFFFF`
 
 ## Lokal nutzen
 
-Am einfachsten über einen kleinen Webserver starten (nötig für den PDF-Import):
+Am einfachsten über einen kleinen Webserver starten (nötig für PDF-Import und Firebase):
 
 ```bash
 python3 -m http.server 8080

@@ -331,6 +331,11 @@ a{color:var(--orange)}
 .toast.err{background:var(--red)}
 .toast button{background:none;border:none;color:var(--orange);font-weight:700}
 
+/* Login */
+.authgate{position:fixed;inset:0;z-index:400;background:linear-gradient(150deg,var(--dark) 0%,var(--dark2) 55%,#3c3c38 100%);display:grid;place-items:center;padding:18px}
+.auth-card{background:var(--white);border-radius:18px;box-shadow:var(--shadow-lg);padding:30px 28px;width:100%;max-width:390px;animation:pop .18s ease}
+.auth-card::before{content:'';display:block;height:5px;border-radius:99px;background:var(--orange);margin:-6px 0 18px}
+
 .mob-overlay{display:none}
 @media(max-width:960px){
   .sidebar{transform:translateX(-100%)}
@@ -403,6 +408,53 @@ a{color:var(--orange)}
     lib.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.mjs';
     window.pdfjsLib = lib;
   }catch(e){ console.warn('pdf.js konnte nicht geladen werden – PDF-Import deaktiviert.', e); }
+</script>
+<script type="module">
+  // Firebase SDK vom offiziellen Google-CDN (Auth · Firestore · Storage)
+  try{
+    const V = '12.15.0', B = 'https://www.gstatic.com/firebasejs/' + V + '/';
+    const [appM, authM, fsM, stM] = await Promise.all([
+      import(B + 'firebase-app.js'),
+      import(B + 'firebase-auth.js'),
+      import(B + 'firebase-firestore.js'),
+      import(B + 'firebase-storage.js')
+    ]);
+    const app = appM.initializeApp({
+      apiKey: "AIzaSyCh8OYeKHMH4hf30cqy6EvJViybsEKyCE8",
+      authDomain: "planvision-todo.firebaseapp.com",
+      projectId: "planvision-todo",
+      storageBucket: "planvision-todo.firebasestorage.app",
+      messagingSenderId: "12533847071",
+      appId: "1:12533847071:web:3153189dfb11577eb1712a"
+    });
+    let db;
+    try{
+      db = fsM.initializeFirestore(app, { localCache: fsM.persistentLocalCache({ tabManager: fsM.persistentMultipleTabManager() }) });
+    }catch(e){ db = fsM.getFirestore(app); }
+    const auth = authM.getAuth(app);
+    const storage = stM.getStorage(app);
+    window.FB = {
+      auth,
+      onAuth: cb => authM.onAuthStateChanged(auth, cb),
+      signIn: (em, pw) => authM.signInWithEmailAndPassword(auth, em, pw),
+      signOutUser: () => authM.signOut(auth),
+      resetPw: em => authM.sendPasswordResetEmail(auth, em),
+      db,
+      col: n => fsM.collection(db, n),
+      docRef: (c, id) => fsM.doc(db, c, id),
+      setDoc: fsM.setDoc,
+      deleteDoc: fsM.deleteDoc,
+      onSnapshot: fsM.onSnapshot,
+      sref: p => stM.ref(storage, p),
+      uploadBytes: stM.uploadBytes,
+      getDownloadURL: stM.getDownloadURL,
+      deleteObject: stM.deleteObject
+    };
+    window.dispatchEvent(new Event('fb-ready'));
+  }catch(e){
+    console.warn('Firebase konnte nicht geladen werden – Offline-Modus aktiv.', e);
+    window.dispatchEvent(new Event('fb-failed'));
+  }
 </script>
 <script>
 /* =========================================================
@@ -506,12 +558,173 @@ function load(){
   }catch(e){ console.warn('load failed', e); }
   return defaultState();
 }
-function save(){
+function cacheLocal(){
   try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }
   catch(e){
-    toast('Speichern fehlgeschlagen – Speicher voll? Große Anhänge entfernen.', true);
+    toast('Lokaler Cache voll – große Anhänge entfernen.', true);
     console.error(e);
   }
+}
+function save(){
+  cacheLocal();
+  if(window.FB && FB.auth.currentUser) fbSync();
+}
+
+/* ---------- Firebase Cloud-Sync ---------- */
+let MODE = 'boot';           // boot | login | app | offline
+let SHADOW = null;           // zuletzt mit der Cloud abgeglichener Stand
+let syncReady = {customers:false, projects:false, tasks:false};
+let unsubs = [];
+const COLLS = ['customers','projects','tasks'];
+
+function emptyShadow(){ return {customers:{}, projects:{}, tasks:{}, settings:'', seq:0}; }
+
+function fbSync(){
+  if(!SHADOW) SHADOW = emptyShadow();
+  const fail = e => { console.error('Sync-Fehler', e); toast('Cloud-Speichern fehlgeschlagen: '+(e.code||e.message), true); };
+  COLLS.forEach(name=>{
+    const cur = {};
+    S[name].forEach(e=>{ if(e && e.id) cur[e.id]=e; });
+    Object.keys(cur).forEach(id=>{
+      const j = JSON.stringify(cur[id]);
+      if(SHADOW[name][id] !== j){
+        SHADOW[name][id] = j;
+        FB.setDoc(FB.docRef(name, id), JSON.parse(j)).catch(fail);
+      }
+    });
+    Object.keys(SHADOW[name]).forEach(id=>{
+      if(!cur[id]){
+        delete SHADOW[name][id];
+        FB.deleteDoc(FB.docRef(name, id)).catch(fail);
+      }
+    });
+  });
+  const cs = Object.assign({}, S.settings);
+  delete cs.currentUser;                      // „Wer arbeitet gerade“ bleibt pro Gerät
+  const sj = JSON.stringify(cs);
+  if(SHADOW.settings !== sj){
+    SHADOW.settings = sj;
+    FB.setDoc(FB.docRef('meta','settings'), JSON.parse(sj)).catch(fail);
+  }
+}
+
+function startSync(){
+  stopSync();
+  SHADOW = emptyShadow();
+  syncReady = {customers:false, projects:false, tasks:false};
+  const localBackup = JSON.parse(JSON.stringify({customers:S.customers, projects:S.projects, tasks:S.tasks, settings:S.settings}));
+  COLLS.forEach(name=>{
+    unsubs.push(FB.onSnapshot(FB.col(name), snap=>{
+      const arr = [], sh = {};
+      snap.forEach(d=>{ const v = d.data(); arr.push(v); sh[v.id || d.id] = JSON.stringify(v); });
+      S[name] = arr;
+      SHADOW[name] = sh;
+      if(!syncReady[name]){
+        syncReady[name] = true;
+        if(syncReady.customers && syncReady.projects && syncReady.tasks) firstSyncDone(localBackup);
+      }
+      cacheLocal();
+      if(MODE==='app') render();
+    }, e=>{
+      console.error('Firestore-Listener', e);
+      toast('Cloud-Verbindung gestört: '+(e.code||e.message), true);
+    }));
+  });
+  unsubs.push(FB.onSnapshot(FB.docRef('meta','settings'), d=>{
+    if(d.exists()){
+      const keepUser = S.settings.currentUser;
+      const remote = d.data();
+      delete remote.currentUser;
+      S.settings = Object.assign({}, defaultState().settings, remote);
+      S.settings.currentUser = (S.settings.employees.includes(keepUser) ? keepUser : S.settings.employees[0]) || '';
+      SHADOW.settings = JSON.stringify(Object.assign({}, S.settings, {currentUser:undefined}));
+      cacheLocal();
+      if(MODE==='app') render();
+    }
+  }));
+}
+function stopSync(){ unsubs.forEach(u=>{ try{u();}catch(e){} }); unsubs=[]; }
+
+function firstSyncDone(localBackup){
+  const cloudEmpty = !S.customers.length && !S.projects.length && !S.tasks.length;
+  const localHadData = localBackup.customers.length || localBackup.tasks.length;
+  if(cloudEmpty && localHadData){
+    // Vorhandene lokale Daten in die Cloud übernehmen
+    S.customers = localBackup.customers;
+    S.projects = localBackup.projects;
+    S.tasks = localBackup.tasks;
+    S.settings = localBackup.settings;
+    save();
+    toast('Lokale Daten wurden in die Cloud übertragen ✓');
+  } else if(cloudEmpty && typeof seedIfEmpty==='function'){
+    seedIfEmpty(); // Demo-Daten beim allerersten Start
+    save();
+  }
+  MODE = 'app';
+  render();
+}
+
+/* ---------- Login ---------- */
+function showLogin(msg){
+  MODE = 'login';
+  byId('content').innerHTML = '';
+  let gate = byId('authGate');
+  if(!gate){
+    gate = document.createElement('div');
+    gate.id = 'authGate';
+    gate.className = 'authgate';
+    document.body.appendChild(gate);
+  }
+  gate.innerHTML = `
+  <div class="auth-card">
+    <div class="brand" style="border:none;justify-content:center;padding-bottom:4px">
+      <div class="brand-logo">PV</div>
+      <div class="brand-name" style="color:var(--dark)">PLAN VISION3D<small>Aufgabenzentrale</small></div>
+    </div>
+    <p style="color:var(--grey);font-size:13px;text-align:center;margin-bottom:16px">Mit deinem Team-Konto anmelden</p>
+    <div class="fld" style="margin-bottom:10px"><label>E-Mail</label>
+      <input id="lg_email" type="email" autocomplete="username" placeholder="name@planvision3d.de"></div>
+    <div class="fld" style="margin-bottom:6px"><label>Passwort</label>
+      <input id="lg_pw" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div id="lg_err" style="color:var(--red);font-size:12.5px;min-height:18px;margin-bottom:6px">${esc(msg||'')}</div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="doLogin()">Anmelden</button>
+    <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;margin-top:8px" onclick="doPwReset()">Passwort vergessen?</button>
+    <p style="color:var(--light);font-size:11px;text-align:center;margin-top:14px">Konten werden in der Firebase Console unter<br>Authentication → Users angelegt.</p>
+  </div>`;
+  setTimeout(()=>byId('lg_email')?.focus(), 60);
+}
+function hideLogin(){ byId('authGate')?.remove(); }
+async function doLogin(){
+  const em = byId('lg_email').value.trim(), pw = byId('lg_pw').value;
+  const err = byId('lg_err');
+  if(!em || !pw){ err.textContent = 'Bitte E-Mail und Passwort eingeben.'; return; }
+  err.textContent = 'Anmeldung läuft …';
+  try{
+    await FB.signIn(em, pw);   // onAuth übernimmt danach
+    err.textContent = '';
+  }catch(e){
+    const map = {
+      'auth/invalid-credential':'E-Mail oder Passwort ist falsch.',
+      'auth/user-not-found':'Kein Konto mit dieser E-Mail gefunden.',
+      'auth/wrong-password':'Passwort ist falsch.',
+      'auth/too-many-requests':'Zu viele Versuche – bitte kurz warten.',
+      'auth/invalid-email':'Ungültige E-Mail-Adresse.',
+      'auth/network-request-failed':'Keine Verbindung – Internet prüfen.'
+    };
+    err.textContent = map[e.code] || ('Anmeldung fehlgeschlagen: ' + (e.code||e.message));
+  }
+}
+async function doPwReset(){
+  const em = byId('lg_email').value.trim();
+  const err = byId('lg_err');
+  if(!em){ err.textContent = 'Bitte zuerst die E-Mail eingeben.'; return; }
+  try{ await FB.resetPw(em); err.textContent = 'E-Mail zum Zurücksetzen wurde gesendet.'; }
+  catch(e){ err.textContent = 'Zurücksetzen fehlgeschlagen: ' + (e.code||e.message); }
+}
+async function doLogout(){
+  stopSync();
+  try{ await FB.signOutUser(); }catch(e){}
+  toast('Abgemeldet.');
 }
 function uid(){ return 't' + (S.seq++) + '_' + Math.random().toString(36).slice(2,8); }
 
@@ -660,6 +873,16 @@ function renderNav(){
 
 /* ---------- Render Dispatch ---------- */
 function render(){
+  if(MODE==='login') return;
+  if(MODE==='boot'){
+    byId('content').innerHTML = `<div class="empty" style="padding-top:12vh"><div class="big">⏳</div><h3>Verbinde mit der Cloud …</h3>Einen Moment bitte.</div>`;
+    return;
+  }
+  hideLogin();
+  const foot = document.querySelector('.sidebar-foot');
+  if(foot) foot.innerHTML = MODE==='app'
+    ? `PlanVision3D · Aufgabenzentrale<br>☁️ Cloud-Sync aktiv${FB?.auth?.currentUser?` · ${esc(FB.auth.currentUser.email)}`:''}`
+    : 'PlanVision3D · Aufgabenzentrale<br>⚠️ Offline-Modus (nur dieses Gerät)';
   renderNav();
   renderUserSelect();
   renderNotifBadge();
@@ -1026,8 +1249,16 @@ function vSettings(){
   </div>
 
   <div class="card-panel">
-    <h2>Daten &amp; Synchronisierung</h2>
-    <div class="hint">Alle Daten werden lokal in diesem Browser gespeichert. Für den Wechsel zwischen Handy und Computer: hier exportieren, auf dem anderen Gerät importieren.</div>
+    <h2>Konto</h2>
+    ${MODE==='app' && window.FB?.auth?.currentUser ? `
+      <div class="hint">Angemeldet als <b>${esc(FB.auth.currentUser.email)}</b> · Alle Änderungen werden live über Firebase zwischen allen Geräten synchronisiert.</div>
+      <button class="btn" onclick="doLogout()">Abmelden</button>`
+    : `<div class="hint">⚠️ Offline-Modus – keine Verbindung zu Firebase. Daten werden nur auf diesem Gerät gespeichert. Neue Team-Konten legst du in der Firebase Console unter Authentication → Users an.</div>`}
+  </div>
+
+  <div class="card-panel">
+    <h2>Daten-Backup</h2>
+    <div class="hint">${MODE==='app' ? 'Die Synchronisierung läuft automatisch über die Cloud. Export/Import dient als zusätzliches Backup.' : 'Alle Daten werden lokal in diesem Browser gespeichert. Für den Wechsel zwischen Geräten: hier exportieren, auf dem anderen Gerät importieren.'}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn btn-dark" onclick="exportData()">${I.upload} Daten exportieren (JSON)</button>
       <button class="btn" onclick="byId('importFile').click()">${I.file} Daten importieren</button>
@@ -1390,9 +1621,9 @@ function renderTaskModal(keepScroll){
         </h3>
         <div class="att-grid">${(t.attachments||[]).map((a,ix)=>`
           <div class="att">
-            <div class="thumb" onclick="openAttachment(${ix})">${a.dataUrl && a.type.startsWith('image')?`<img src="${a.dataUrl}" alt="">`:I.file}</div>
+            <div class="thumb" onclick="openAttachment(${ix})">${(a.url||a.dataUrl) && a.type.startsWith('image')?`<img src="${esc(a.url||a.dataUrl)}" alt="" loading="lazy">`:I.file}</div>
             <div class="nm" title="${esc(a.name)}">${esc(a.name)}</div>
-            <button class="rm" onclick="M.attachments.splice(${ix},1);renderTaskModal(true)">${I.x}</button>
+            <button class="rm" onclick="rmAttachment(${ix})">${I.x}</button>
           </div>`).join('') || '<span style="color:var(--grey);font-size:12.5px">Noch keine Anhänge. Bilder werden als Vorschau angezeigt.</span>'}</div>
       </div>
 
@@ -1462,45 +1693,75 @@ function addLink(){
   M.links.push({title, url});
   renderTaskModal(true);
 }
-function addAttachments(files){
-  if(!files || !files.length) return;
-  const MAX = 1.5*1024*1024;
-  [...files].forEach(f=>{
-    if(f.size > MAX && !f.type.startsWith('image')){
-      toast(`„${f.name}“ ist zu groß (max. 1,5 MB). Nutze stattdessen einen Drive-Link.`, true);
-      return;
-    }
+function compressImage(file){
+  return new Promise(resolve=>{
     const reader = new FileReader();
     reader.onload = e=>{
-      let dataUrl = e.target.result;
-      const push = url=>{
-        M.attachments = M.attachments||[];
-        M.attachments.push({id:uid(), name:f.name, type:f.type, dataUrl:url});
-        renderTaskModal(true);
+      const img = new Image();
+      img.onload = ()=>{
+        const maxW = 1600;
+        const scale = Math.min(1, maxW/img.width);
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(img.width*scale); cv.height = Math.round(img.height*scale);
+        cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+        cv.toBlob(b=>resolve(b||file), 'image/jpeg', .82);
       };
-      if(f.type.startsWith('image')){
-        // Bilder verkleinern, damit localStorage nicht platzt
-        const img = new Image();
-        img.onload = ()=>{
-          const maxW = 1280;
-          const scale = Math.min(1, maxW/img.width);
-          const cv = document.createElement('canvas');
-          cv.width = Math.round(img.width*scale); cv.height = Math.round(img.height*scale);
-          cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
-          push(cv.toDataURL('image/jpeg', .8));
-        };
-        img.onerror = ()=>push(dataUrl);
-        img.src = dataUrl;
-      }else{
-        push(dataUrl);
-      }
+      img.onerror = ()=>resolve(file);
+      img.src = e.target.result;
     };
-    reader.readAsDataURL(f);
+    reader.onerror = ()=>resolve(file);
+    reader.readAsDataURL(file);
   });
+}
+async function addAttachments(files){
+  if(!files || !files.length) return;
+  const cloud = window.FB && FB.auth.currentUser;
+  const MAX = cloud ? 20*1024*1024 : 1.5*1024*1024;
+  for(const f of [...files]){
+    if(f.size > MAX){
+      toast(`„${f.name}“ ist zu groß (max. ${cloud?'20':'1,5'} MB). Nutze ggf. einen Drive-Link.`, true);
+      continue;
+    }
+    M.attachments = M.attachments||[];
+    if(cloud){
+      /* → Firebase Storage */
+      toast(`„${f.name}“ wird hochgeladen …`);
+      try{
+        const blob = f.type.startsWith('image') ? await compressImage(f) : f;
+        const safe = f.name.replace(/[^\w.\-äöüÄÖÜß ]+/g,'_');
+        const path = `attachments/${M.id}/${Date.now()}_${safe}`;
+        const r = FB.sref(path);
+        await FB.uploadBytes(r, blob, {contentType: f.type.startsWith('image')?'image/jpeg':f.type||'application/octet-stream'});
+        const url = await FB.getDownloadURL(r);
+        M.attachments.push({id:uid(), name:f.name, type:f.type, url, path});
+        renderTaskModal(true);
+        toast(`„${f.name}“ hochgeladen ✓`);
+      }catch(e){
+        console.error(e);
+        toast(`Upload von „${f.name}“ fehlgeschlagen: `+(e.code||e.message), true);
+      }
+    }else{
+      /* Offline-Fallback: verkleinert als Base64 lokal speichern */
+      const blob = f.type.startsWith('image') ? await compressImage(f) : f;
+      const dataUrl = await new Promise(res=>{ const r=new FileReader(); r.onload=e=>res(e.target.result); r.readAsDataURL(blob); });
+      M.attachments.push({id:uid(), name:f.name, type:f.type.startsWith('image')?'image/jpeg':f.type, dataUrl});
+      renderTaskModal(true);
+    }
+  }
+}
+function rmAttachment(ix){
+  const a = M.attachments[ix];
+  M.attachments.splice(ix,1);
+  if(a && a.path && window.FB && FB.auth.currentUser){
+    FB.deleteObject(FB.sref(a.path)).catch(e=>console.warn('Storage-Löschung', e));
+  }
+  renderTaskModal(true);
 }
 function openAttachment(ix){
   const a = M.attachments[ix];
-  if(!a || !a.dataUrl) return;
+  if(!a) return;
+  if(a.url){ window.open(a.url, '_blank', 'noopener'); return; }
+  if(!a.dataUrl) return;
   const w = window.open('about:blank');
   if(a.type.startsWith('image')){
     w.document.write(`<title>${esc(a.name)}</title><body style="margin:0;background:#111;display:grid;place-items:center;min-height:100vh"><img src="${a.dataUrl}" style="max-width:100%;max-height:100vh"></body>`);
@@ -2019,8 +2280,38 @@ function seedIfEmpty(){
 document.addEventListener('keydown', e=>{
   if(e.key==='Escape'){ closeMenu(); closeModal(); }
 });
-seedIfEmpty();
-render();
+
+function bootApp(){
+  MODE = 'boot';
+  render();
+  let settled = false;
+  const goOffline = ()=>{
+    if(settled) return;
+    settled = true;
+    MODE = 'offline';
+    seedIfEmpty();
+    render();
+    toast('Offline-Modus: keine Verbindung zu Firebase – Daten nur auf diesem Gerät.', true);
+  };
+  window.addEventListener('fb-ready', ()=>{
+    if(settled) return;
+    settled = true;
+    FB.onAuth(user=>{
+      if(user){
+        hideLogin();
+        MODE = 'boot';
+        render();          // „Verbinde …“ bis erster Sync da ist
+        startSync();       // setzt MODE='app' nach dem ersten vollständigen Snapshot
+      }else{
+        stopSync();
+        showLogin();
+      }
+    });
+  });
+  window.addEventListener('fb-failed', goOffline);
+  setTimeout(()=>{ if(!settled && !window.FB) goOffline(); }, 9000);
+}
+bootApp();
 </script>
 </body>
 </html>
