@@ -73,7 +73,8 @@ body.sb-mini .nav-item .count{position:absolute;top:4px;right:10px;padding:0 6px
 body.sb-mini .nav-item{position:relative}
 body.sb-mini .nav-sep{visibility:hidden;height:8px;margin:6px 0 0}
 body.sb-mini .sidebar-foot{display:none}
-.nav{padding:14px 10px;display:flex;flex-direction:column;gap:2px;flex:1;overflow:auto}
+.nav{padding:14px 10px;display:flex;flex-direction:column;gap:2px;flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none}
+.nav::-webkit-scrollbar{width:0;height:0;display:none}
 .nav-item{
   display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:9px;
   color:#d8d9d9;background:none;border:none;font-size:14px;text-align:left;width:100%;
@@ -457,7 +458,7 @@ body.selecting .selchk{opacity:1}
 <body>
 <div class="app">
   <aside class="sidebar" id="sidebar">
-    <div class="brand">
+    <div class="brand" onclick="go('dashboard')" role="button" tabindex="0" title="Zum Dashboard" style="cursor:pointer" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go('dashboard')}">
       <img class="brand-full" src="assets/logo.png" alt="PlanVision3D">
       <img class="brand-mark" src="assets/mark.png" alt="PV">
     </div>
@@ -649,7 +650,7 @@ const LS_KEY = 'pv3d_todo_v1';
 function defaultState(){
   return {
     version:2,
-    settings:{ employees:[{name:'Hossein', color:'#E95325'}], currentUser:'Hossein', notifReadAt:0 },
+    settings:{ employees:[{name:'Hossein', color:'#E95325'}], currentUser:'Hossein', notifReadAt:0, notizen:'' },
     customers:[], projects:[], tasks:[], bausteine:[],
     seq:1
   };
@@ -754,9 +755,12 @@ function startSync(){
   unsubs.push(FB.onSnapshot(FB.docRef('meta','settings'), d=>{
     if(d.exists()){
       const keepUser = S.settings.currentUser;
+      const editingNotes = document.activeElement && document.activeElement.id==='globalNotes';
+      const localNotes = S.settings.notizen;
       const remote = d.data();
       delete remote.currentUser;
       S.settings = Object.assign({}, defaultState().settings, remote);
+      if(editingNotes) S.settings.notizen = localNotes;   // laufende Eingabe nicht überschreiben
       normalizeState(S);
       const names = empNames();
       S.settings.currentUser = (names.includes(keepUser) ? keepUser : names[0]) || '';
@@ -996,6 +1000,7 @@ function renderNav(){
     {id:'tasks', label:'Aufgaben', icon:I.board, count:open||''},
     {id:'kalender', label:'Kalender', icon:I.cal},
     {id:'kunden', label:'Kunden', icon:I.users},
+    {id:'notizen', label:'Notizen', icon:I.note},
     'sep',
     {id:'archiv', label:'Archiv', icon:I.archive},
     {id:'einstellungen', label:'Einstellungen', icon:I.gear}
@@ -1020,14 +1025,21 @@ function render(){
   renderUserSelect();
   renderNotifBadge();
   const c = byId('content');
+  const _ae = document.activeElement;
+  const _keepNotes = _ae && _ae.id==='globalNotes' ? {s:_ae.selectionStart, e:_ae.selectionEnd} : null;
   switch(UI.view){
     case 'dashboard': c.innerHTML = vDashboard(); break;
     case 'tasks': c.innerHTML = vTasks(); break;
     case 'kunde': c.innerHTML = vKunde(); break;
     case 'kalender': c.innerHTML = vKalender(); break;
     case 'kunden': c.innerHTML = vKunden(); break;
+    case 'notizen': c.innerHTML = vNotizen(); break;
     case 'archiv': c.innerHTML = vArchiv(); break;
     case 'einstellungen': c.innerHTML = vSettings(); break;
+  }
+  if(_keepNotes){
+    const ta = byId('globalNotes');
+    if(ta){ ta.focus(); try{ ta.setSelectionRange(_keepNotes.s, _keepNotes.e); }catch(e){} }
   }
   wireDnD();
   renderBulkbar();
@@ -1454,6 +1466,31 @@ function vArchiv(){
       <button class="btn btn-sm btn-danger" onclick="deleteTask('${t.id}')">${I.trash} Löschen</button>
     </div>`;}).join('')}</div>`
   : `<div class="empty"><h3>Archiv ist leer</h3>Archivierte Aufgaben landen hier.</div>`}`;
+}
+
+/* ---------- Notizen ---------- */
+let notesSaveTimer = null;
+function vNotizen(){
+  return `
+  <div class="view-head"><div class="view-title">Notizen</div>
+  <div class="view-sub">Gemeinsamer Notizblock – wird automatisch gespeichert und mit dem gesamten Team synchronisiert.</div></div>
+  <div class="card-panel">
+    <textarea id="globalNotes" class="notiz-area" style="min-height:60vh;font-size:14.5px"
+      placeholder="Notizen, Ideen, To-dos … einfach hier festhalten. Wird automatisch gespeichert."
+      oninput="onNotesInput(this.value)">${esc(S.settings.notizen||'')}</textarea>
+    <div class="hint" id="notesSaved" style="margin-top:8px">Automatisch gespeichert ✓</div>
+  </div>`;
+}
+function onNotesInput(v){
+  S.settings.notizen = v;
+  const el = byId('notesSaved');
+  if(el) el.textContent = 'Speichern …';
+  clearTimeout(notesSaveTimer);
+  notesSaveTimer = setTimeout(()=>{
+    save();
+    const e2 = byId('notesSaved');
+    if(e2) e2.textContent = 'Automatisch gespeichert ✓';
+  }, 700);
 }
 
 /* ---------- Einstellungen ---------- */
@@ -1902,9 +1939,6 @@ function taskModalInner(){
           <input id="m_newcheck" placeholder="Neuer Punkt (z. B. Texte, Bilder, mobile Ansicht …)" onkeydown="if(event.key==='Enter'){addCheckItem()}">
           <button class="btn btn-sm" onclick="addCheckItem()">${I.plus}</button>
         </div>`)}
-
-      ${plainSec(I.note, 'Notizen', '', `
-        <textarea id="m_notizen" class="notiz-area" placeholder="Beliebige Notizen zu dieser Aufgabe …" oninput="M.notizen=this.value">${esc(t.notizen||'')}</textarea>`)}
 
       ${plainSec(I.paper, 'Anhänge & Bilder', (t.attachments||[]).length?`<span class="badge b-open">${t.attachments.length}</span>`:'', `
         <div class="att-grid">${(t.attachments||[]).map((a,ix)=>`
