@@ -290,6 +290,51 @@ body.sb-mini .sidebar-foot{display:none}
 .psec-head .badge{margin-left:2px}
 .notiz-area{width:100%;min-height:80px;padding:10px 12px;border:1.5px solid var(--lighter);border-radius:10px;background:var(--bg);resize:vertical;font-size:13.5px;line-height:1.5}
 .notiz-area:focus{outline:none;border-color:var(--orange);background:#fff}
+
+/* ---------- Notizen-Bereich ---------- */
+.notes-search{position:relative;display:flex;align-items:center}
+.notes-search svg{position:absolute;left:11px;width:15px;height:15px;color:var(--grey)}
+.notes-search input{padding:8px 12px 8px 33px;border:1.5px solid var(--lighter);border-radius:9px;background:var(--bg);width:230px;max-width:46vw}
+.notes-search input:focus{outline:none;border-color:var(--orange);background:#fff}
+.notes-sec-label{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#84867f;margin:6px 2px 12px}
+.notes-sec-label:not(:first-child){margin-top:26px}
+.notes-sec-label svg{width:13px;height:13px}
+.notes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;align-items:start}
+.note-card{position:relative;background:var(--white);border:1.5px solid var(--lighter);border-radius:14px;padding:15px 16px 12px;cursor:pointer;overflow:hidden;transition:box-shadow .16s ease,transform .16s ease,border-color .16s ease;min-height:74px;display:flex;flex-direction:column}
+.note-card:hover{box-shadow:0 8px 22px rgba(0,0,0,.09);transform:translateY(-2px)}
+.note-bar{position:absolute;top:0;left:0;right:0;height:5px}
+.note-card.pinned{border-color:var(--orange)}
+.note-title{font-size:15px;font-weight:700;color:var(--dark);margin:2px 0 7px;word-break:break-word}
+.note-body{font-size:13.5px;line-height:1.55;color:#41443f;white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:hidden;position:relative;flex:1}
+.note-body::after{content:"";position:absolute;bottom:0;left:0;right:0;height:26px;background:linear-gradient(transparent,var(--white));opacity:0;transition:opacity .15s}
+.note-card .note-empty{color:var(--grey);font-style:italic}
+.note-foot{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:9px;border-top:1px solid rgba(0,0,0,.06);font-size:11px;color:var(--grey)}
+.note-when{display:inline-flex;align-items:center;gap:5px}
+.note-when svg{width:12px;height:12px}
+.note-foot .avatar{margin-left:auto;color:#fff;display:inline-grid;place-items:center;border-radius:99px;font-weight:700}
+.note-pin,.note-more{position:absolute;top:9px;width:28px;height:28px;border:none;background:rgba(255,255,255,.7);border-radius:8px;display:grid;place-items:center;cursor:pointer;color:#6b6e68;opacity:0;transition:opacity .14s,background .14s;padding:0}
+.note-pin{right:40px}
+.note-more{right:9px}
+.note-pin svg,.note-more svg{width:15px;height:15px}
+.note-card:hover .note-pin,.note-card:hover .note-more{opacity:1}
+.note-pin:hover,.note-more:hover{background:var(--bg);color:var(--dark)}
+.note-card.pinned .note-pin{opacity:1;color:var(--orange)}
+@media(max-width:560px){.note-pin,.note-more{opacity:1}}
+/* Notiz-Modal */
+.note-modal .modal-body{display:flex;flex-direction:column;gap:12px}
+.note-title-input{width:100%;border:none;border-bottom:2px solid var(--lighter);padding:6px 2px;font-size:18px;font-weight:700;background:none}
+.note-title-input:focus{outline:none;border-color:var(--orange)}
+.note-body-input{width:100%;min-height:230px;border:1.5px solid var(--lighter);border-radius:10px;padding:12px 13px;font-size:14px;line-height:1.6;resize:vertical;background:var(--bg)}
+.note-body-input:focus{outline:none;border-color:var(--orange);background:#fff}
+.note-modal-tools{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.note-colors{display:flex;gap:8px;flex-wrap:wrap}
+.note-colors .swatch{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid transparent;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.08)}
+.note-colors .swatch.sel{border-color:var(--dark);transform:scale(1.08)}
+.note-colors .swatch.none{background:var(--white);position:relative}
+.note-colors .swatch.none::after{content:"";position:absolute;inset:5px;border-radius:50%;background:linear-gradient(135deg,transparent 45%,#d63b2f 45%,#d63b2f 55%,transparent 55%)}
+.note-pin-toggle{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#4c4f4f;cursor:pointer;user-select:none}
+.note-pin-toggle svg{width:15px;height:15px;color:var(--orange)}
+.note-pin-toggle input{width:16px;height:16px;accent-color:var(--orange)}
 .sec-actions{display:flex;gap:6px;margin-left:8px}
 .ctx-chip{display:inline-flex;align-items:center;gap:7px;background:var(--bg);border:1px solid var(--lighter);border-radius:99px;padding:6px 13px;font-size:12.5px;font-weight:600;color:#4c4f4f}
 .ctx-chip svg{width:13px;height:13px;color:var(--orange)}
@@ -597,7 +642,9 @@ const I = {
   note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3h16a1 1 0 0 1 1 1v13l-5 4H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M15 21v-4a1 1 0 0 1 1-1h4M8 8h8M8 12h5"/></svg>',
   filter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 3H2l8 9.5V19l4 2v-8.5L22 3Z"/></svg>',
   selectall:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
-  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>'
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5M9 10.76V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6.76a2 2 0 0 0 .55 1.38l1.68 1.79a1 1 0 0 1 .27.68V16a1 1 0 0 1-1 1H6.82a1 1 0 0 1-1-1v-.39a1 1 0 0 1 .27-.68l1.68-1.79A2 2 0 0 0 9 10.76Z"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
 };
 
 /* ---------- Bausteine (aus planvision3d.de/angebot) ---------- */
@@ -650,8 +697,8 @@ const LS_KEY = 'pv3d_todo_v1';
 function defaultState(){
   return {
     version:2,
-    settings:{ employees:[{name:'Hossein', color:'#E95325'}], currentUser:'Hossein', notifReadAt:0, notizen:'' },
-    customers:[], projects:[], tasks:[], bausteine:[],
+    settings:{ employees:[{name:'Hossein', color:'#E95325'}], currentUser:'Hossein', notifReadAt:0 },
+    customers:[], projects:[], tasks:[], bausteine:[], notes:[],
     seq:1
   };
 }
@@ -663,6 +710,7 @@ function normalizeState(s){
       typeof e === 'string' ? {name:e, color:CUST_COLORS[i % CUST_COLORS.length]} : e);
   } else s.settings.employees = defaultState().settings.employees;
   if(!Array.isArray(s.bausteine)) s.bausteine = [];
+  if(!Array.isArray(s.notes)) s.notes = [];
   ['customers','projects','tasks'].forEach(k=>{ if(!Array.isArray(s[k])) s[k]=[]; });
   return s;
 }
@@ -696,9 +744,9 @@ let MODE = 'boot';           // boot | login | app | offline
 let SHADOW = null;           // zuletzt mit der Cloud abgeglichener Stand
 let syncReady = {};
 let unsubs = [];
-const COLLS = ['customers','projects','tasks','bausteine'];
+const COLLS = ['customers','projects','tasks','bausteine','notes'];
 
-function emptyShadow(){ return {customers:{}, projects:{}, tasks:{}, bausteine:{}, settings:''}; }
+function emptyShadow(){ return {customers:{}, projects:{}, tasks:{}, bausteine:{}, notes:{}, settings:''}; }
 
 function fbSync(){
   if(!SHADOW) SHADOW = emptyShadow();
@@ -734,7 +782,7 @@ function startSync(){
   SHADOW = emptyShadow();
   syncReady = {};
   COLLS.forEach(n=>syncReady[n]=false);
-  const localBackup = JSON.parse(JSON.stringify({customers:S.customers, projects:S.projects, tasks:S.tasks, bausteine:S.bausteine, settings:S.settings}));
+  const localBackup = JSON.parse(JSON.stringify({customers:S.customers, projects:S.projects, tasks:S.tasks, bausteine:S.bausteine, notes:S.notes, settings:S.settings}));
   COLLS.forEach(name=>{
     unsubs.push(FB.onSnapshot(FB.col(name), snap=>{
       const arr = [], sh = {};
@@ -755,12 +803,9 @@ function startSync(){
   unsubs.push(FB.onSnapshot(FB.docRef('meta','settings'), d=>{
     if(d.exists()){
       const keepUser = S.settings.currentUser;
-      const editingNotes = document.activeElement && document.activeElement.id==='globalNotes';
-      const localNotes = S.settings.notizen;
       const remote = d.data();
       delete remote.currentUser;
       S.settings = Object.assign({}, defaultState().settings, remote);
-      if(editingNotes) S.settings.notizen = localNotes;   // laufende Eingabe nicht überschreiben
       normalizeState(S);
       const names = empNames();
       S.settings.currentUser = (names.includes(keepUser) ? keepUser : names[0]) || '';
@@ -781,6 +826,7 @@ function firstSyncDone(localBackup){
     S.projects = localBackup.projects;
     S.tasks = localBackup.tasks;
     if(localBackup.bausteine && localBackup.bausteine.length) S.bausteine = localBackup.bausteine;
+    if(localBackup.notes && localBackup.notes.length) S.notes = localBackup.notes;
     S.settings = localBackup.settings;
     normalizeState(S);
     save();
@@ -793,6 +839,7 @@ function firstSyncDone(localBackup){
     seedBausteine();   // Standard-Bausteine beim ersten Start anlegen
     save();
   }
+  migrateLegacyNote();
   MODE = 'app';
   render();
 }
@@ -869,7 +916,8 @@ const UI = {
   filters:{ kunde:'', mitarbeiter:'', prio:'', typ:'', label:'', showDone:true },
   calY:(new Date()).getFullYear(), calM:(new Date()).getMonth(),
   sel:new Set(),             // Mehrfachauswahl (Task-IDs)
-  notifOpen:false
+  notifOpen:false,
+  notesSearch:''             // Suchfeld im Notizen-Bereich
 };
 
 /* ---------- Helpers ---------- */
@@ -1025,8 +1073,6 @@ function render(){
   renderUserSelect();
   renderNotifBadge();
   const c = byId('content');
-  const _ae = document.activeElement;
-  const _keepNotes = _ae && _ae.id==='globalNotes' ? {s:_ae.selectionStart, e:_ae.selectionEnd} : null;
   switch(UI.view){
     case 'dashboard': c.innerHTML = vDashboard(); break;
     case 'tasks': c.innerHTML = vTasks(); break;
@@ -1036,10 +1082,6 @@ function render(){
     case 'notizen': c.innerHTML = vNotizen(); break;
     case 'archiv': c.innerHTML = vArchiv(); break;
     case 'einstellungen': c.innerHTML = vSettings(); break;
-  }
-  if(_keepNotes){
-    const ta = byId('globalNotes');
-    if(ta){ ta.focus(); try{ ta.setSelectionRange(_keepNotes.s, _keepNotes.e); }catch(e){} }
   }
   wireDnD();
   renderBulkbar();
@@ -1468,29 +1510,169 @@ function vArchiv(){
   : `<div class="empty"><h3>Archiv ist leer</h3>Archivierte Aufgaben landen hier.</div>`}`;
 }
 
-/* ---------- Notizen ---------- */
-let notesSaveTimer = null;
+/* =================== NOTIZEN =================== */
+function note(id){ return S.notes.find(n=>n.id===id); }
+/* Hex-Farbe → rgba (für zarte Karten-Tönung) */
+function hexA(hex, a){
+  const h = String(hex||'').replace('#','');
+  if(h.length!==6) return `rgba(0,0,0,${a})`;
+  const r=parseInt(h.slice(0,2),16), g=parseInt(h.slice(2,4),16), b=parseInt(h.slice(4,6),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+/* Alte Einzel-Notiz (settings.notizen) einmalig in eine echte Notiz überführen */
+function migrateLegacyNote(){
+  const legacy = S.settings && typeof S.settings.notizen === 'string' ? S.settings.notizen.trim() : '';
+  if(!legacy) return;
+  S.notes.push({ id:uid(), title:'', body:legacy, color:'', pinned:false,
+    author:curUser(), createdAt:Date.now(), updatedAt:Date.now() });
+  delete S.settings.notizen;
+  save();
+}
+
 function vNotizen(){
   return `
-  <div class="view-head"><div class="view-title">Notizen</div>
-  <div class="view-sub">Gemeinsamer Notizblock – wird automatisch gespeichert und mit dem gesamten Team synchronisiert.</div></div>
-  <div class="card-panel">
-    <textarea id="globalNotes" class="notiz-area" style="min-height:60vh;font-size:14.5px"
-      placeholder="Notizen, Ideen, To-dos … einfach hier festhalten. Wird automatisch gespeichert."
-      oninput="onNotesInput(this.value)">${esc(S.settings.notizen||'')}</textarea>
-    <div class="hint" id="notesSaved" style="margin-top:8px">Automatisch gespeichert ✓</div>
+  <div class="view-head">
+    <div class="view-title">Notizen</div>
+    <div class="view-sub">Gemeinsame Notizen fürs Team – Ideen, Zugangsdaten, To-dos. Änderungen werden live synchronisiert.</div>
+    <span class="spacer"></span>
+    <div class="notes-search">${I.search}<input id="notesSearch" placeholder="Notizen durchsuchen …" value="${esc(UI.notesSearch)}" oninput="filterNotes(this.value)"></div>
+    <button class="btn btn-primary" onclick="openNoteModal()">${I.plus} Neue Notiz</button>
+  </div>
+  <div id="notesGrid">${notesGridHtml()}</div>`;
+}
+
+function filterNotes(v){
+  UI.notesSearch = v;
+  const g = byId('notesGrid');
+  if(g) g.innerHTML = notesGridHtml();
+}
+
+function notesGridHtml(){
+  const q = UI.notesSearch.trim().toLowerCase();
+  let list = S.notes.slice();
+  if(q) list = list.filter(n => (n.title||'').toLowerCase().includes(q) || (n.body||'').toLowerCase().includes(q));
+  // Angepinnt zuerst, dann nach letzter Änderung
+  list.sort((a,b)=> (b.pinned?1:0)-(a.pinned?1:0) || (b.updatedAt||0)-(a.updatedAt||0));
+
+  if(!S.notes.length){
+    return `<div class="empty"><div class="big">${I.note}</div><h3>Noch keine Notizen</h3>
+      Halte hier gemeinsame Infos, Ideen und To-dos fest.
+      <div style="margin-top:14px"><button class="btn btn-primary" onclick="openNoteModal()">${I.plus} Erste Notiz erstellen</button></div></div>`;
+  }
+  if(!list.length){
+    return `<div class="empty"><h3>Keine Treffer</h3>Für „${esc(UI.notesSearch)}“ wurde keine Notiz gefunden.</div>`;
+  }
+  const pinned = list.filter(n=>n.pinned);
+  const rest = list.filter(n=>!n.pinned);
+  const section = arr => `<div class="notes-grid">${arr.map(noteCard).join('')}</div>`;
+  if(pinned.length && rest.length && !q){
+    return `<div class="notes-sec-label">${I.pin} Angepinnt</div>${section(pinned)}
+            <div class="notes-sec-label">Weitere Notizen</div>${section(rest)}`;
+  }
+  return section(list);
+}
+
+function noteCard(n){
+  const col = n.color || '';
+  const style = col ? `background:${hexA(col,0.10)};border-color:${hexA(col,0.45)}` : '';
+  const bar = col ? `<span class="note-bar" style="background:${col}"></span>` : '';
+  const bodyHtml = n.body ? esc(n.body).replace(/\n/g,'<br>') : (n.title?'':'<span class="note-empty">Leere Notiz</span>');
+  const av = n.author ? `<span class="avatar" style="width:20px;height:20px;font-size:9px;background:${empColor(n.author)}" title="${esc(n.author)}">${esc(initials(n.author))}</span>` : '';
+  return `
+  <div class="note-card ${n.pinned?'pinned':''}" style="${style}" onclick="openNoteModal('${n.id}')">
+    ${bar}
+    <button class="note-pin" title="${n.pinned?'Loslösen':'Anpinnen'}" onclick="event.stopPropagation();togglePinNote('${n.id}')">${I.pin}</button>
+    <button class="note-more" title="Mehr" onclick="event.stopPropagation();noteMenu(event,'${n.id}')">${I.dots}</button>
+    ${n.title?`<h4 class="note-title">${esc(n.title)}</h4>`:''}
+    <div class="note-body">${bodyHtml}</div>
+    <div class="note-foot">
+      <span class="note-when">${I.clock} ${fmtDateTime(n.updatedAt||n.createdAt||Date.now())}</span>
+      ${av}
+    </div>
   </div>`;
 }
-function onNotesInput(v){
-  S.settings.notizen = v;
-  const el = byId('notesSaved');
-  if(el) el.textContent = 'Speichern …';
-  clearTimeout(notesSaveTimer);
-  notesSaveTimer = setTimeout(()=>{
-    save();
-    const e2 = byId('notesSaved');
-    if(e2) e2.textContent = 'Automatisch gespeichert ✓';
-  }, 700);
+
+function noteMenu(ev, id){
+  const n = note(id);
+  if(!n) return;
+  openMenu(ev, [
+    {label:'Bearbeiten', icon:I.edit, fn:()=>openNoteModal(id)},
+    {label:n.pinned?'Loslösen':'Anpinnen', icon:I.pin, fn:()=>togglePinNote(id)},
+    {label:'Duplizieren', icon:I.copy, fn:()=>duplicateNote(id)},
+    'hr',
+    {label:'Löschen', icon:I.trash, danger:true, fn:()=>deleteNote(id)}
+  ]);
+}
+
+function togglePinNote(id){
+  const n = note(id); if(!n) return;
+  n.pinned = !n.pinned; n.updatedAt = Date.now();
+  save(); render();
+}
+
+function duplicateNote(id){
+  const n = note(id); if(!n) return;
+  S.notes.push({ id:uid(), title:n.title?n.title+' (Kopie)':'', body:n.body||'', color:n.color||'',
+    pinned:false, author:curUser(), createdAt:Date.now(), updatedAt:Date.now() });
+  save(); render(); toast('Notiz dupliziert.');
+}
+
+function deleteNote(id){
+  const n = note(id); if(!n) return;
+  const label = n.title || (n.body||'').slice(0,40) || 'diese Notiz';
+  confirmDlg('Notiz löschen?', `„${label}“ endgültig löschen?`, 'Löschen', ()=>{
+    S.notes = S.notes.filter(x=>x.id!==id);
+    save(); render(); toast('Notiz gelöscht.');
+  });
+}
+
+function openNoteModal(id){
+  const n = id ? note(id) : null;
+  let selColor = n?.color || '';
+  let pinned = n?.pinned || false;
+  openModal(`
+  <div class="modal medium note-modal">
+    <div class="modal-head">
+      <h2>${n?'Notiz bearbeiten':'Neue Notiz'}</h2>
+      <button class="xbtn" onclick="closeModal()">${I.x}</button>
+    </div>
+    <div class="modal-body">
+      <div class="fld full"><input id="nm_title" class="note-title-input" value="${esc(n?.title||'')}" placeholder="Titel (optional)"></div>
+      <div class="fld full"><textarea id="nm_body" class="note-body-input" placeholder="Notiz schreiben …">${esc(n?.body||'')}</textarea></div>
+      <div class="note-modal-tools">
+        <div class="note-colors" id="nm_colors">
+          ${CARD_COLORS.map(c=>`<span class="swatch ${c===selColor?'sel':''} ${c?'':'none'}" data-c="${c}" style="${c?`background:${c}`:''}" title="${c?'':'Ohne Farbe'}"></span>`).join('')}
+        </div>
+        <label class="note-pin-toggle"><input type="checkbox" id="nm_pin" ${pinned?'checked':''}> ${I.pin} Anpinnen</label>
+      </div>
+    </div>
+    <div class="modal-foot">
+      ${n?`<button class="btn btn-danger btn-sm" id="nm_del">${I.trash} Löschen</button>`:''}
+      <span class="spacer"></span>
+      <button class="btn" onclick="closeModal()">Abbrechen</button>
+      <button class="btn btn-primary" id="nm_save">${n?'Speichern':'Notiz erstellen'}</button>
+    </div>
+  </div>`);
+  byId('nm_colors').querySelectorAll('.swatch').forEach(sw=>{
+    sw.onclick = ()=>{ byId('nm_colors').querySelector('.sel')?.classList.remove('sel'); sw.classList.add('sel'); selColor = sw.dataset.c; };
+  });
+  if(n && byId('nm_del')) byId('nm_del').onclick = ()=>{ closeModal(); deleteNote(id); };
+  byId('nm_save').onclick = ()=>{
+    const title = byId('nm_title').value.trim();
+    const body = byId('nm_body').value.trim();
+    const pin = byId('nm_pin').checked;
+    if(!title && !body){ toast('Bitte Titel oder Text eingeben.', true); return; }
+    if(n){
+      Object.assign(n, {title, body, color:selColor, pinned:pin, updatedAt:Date.now()});
+      toast('Notiz gespeichert.');
+    }else{
+      S.notes.push({ id:uid(), title, body, color:selColor, pinned:pin,
+        author:curUser(), createdAt:Date.now(), updatedAt:Date.now() });
+      toast('Notiz erstellt.');
+    }
+    save(); closeModal(); render();
+  };
+  setTimeout(()=>{ const el = byId(n?'nm_body':'nm_title'); if(el) el.focus(); }, 50);
 }
 
 /* ---------- Einstellungen ---------- */
