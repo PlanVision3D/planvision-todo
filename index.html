@@ -457,6 +457,20 @@ body.selecting .selchk{opacity:1}
 .emp-row input.empedit{flex:1;min-width:140px;padding:7px 10px;border:1.5px solid var(--lighter);border-radius:8px;background:var(--bg)}
 .emp-colors{display:flex;gap:5px}
 .emp-colors .swatch{width:20px;height:20px;border-radius:99px}
+.emp-role{padding:5px 8px;border:1.5px solid var(--lighter);border-radius:8px;background:var(--bg);font-size:12.5px;font-weight:600;color:var(--dark)}
+.emp-role:focus{outline:none;border-color:var(--orange)}
+.role-tag{display:inline-block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:1px 7px;border-radius:99px;vertical-align:middle;margin-left:4px}
+.role-tag.role-admin{background:rgba(233,83,37,.14);color:var(--orange)}
+.role-tag.role-staff{background:var(--bg);color:var(--grey);border:1px solid var(--lighter)}
+.vis-list{margin-top:6px;display:flex;flex-direction:column;gap:2px}
+.vis-row{display:flex;align-items:center;gap:11px;padding:9px 6px;border-radius:9px;cursor:pointer}
+.vis-row:hover{background:var(--bg)}
+.vis-row .vis-name{flex:1;font-weight:600}
+.vis-row .vis-cb{width:20px;height:20px;accent-color:var(--orange);cursor:pointer}
+.dash-notes-head{display:flex;align-items:center;gap:12px;margin:6px 0 12px}
+.dash-notes-head h2{display:flex;align-items:center;gap:7px}
+.dash-notes-head h2 svg{width:16px;height:16px;color:var(--orange)}
+.dash-notes-head .btn{margin-left:auto}
 
 .toast-wrap{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:8px;align-items:center}
 .toast{background:var(--dark);color:#fff;border-radius:99px;padding:10px 20px;font-size:13.5px;box-shadow:var(--shadow-lg);animation:pop .15s ease;display:flex;gap:10px;align-items:center}
@@ -709,9 +723,14 @@ function normalizeState(s){
     s.settings.employees = s.settings.employees.map((e,i)=>
       typeof e === 'string' ? {name:e, color:CUST_COLORS[i % CUST_COLORS.length]} : e);
   } else s.settings.employees = defaultState().settings.employees;
+  // Rollen: bestehende Mitarbeiter ohne Rolle gelten als Admin (sehen weiterhin alles);
+  // neue Mitarbeiter werden beim Anlegen bewusst als „mitarbeiter“ gesetzt.
+  s.settings.employees.forEach(e=>{ if(e.role!=='admin' && e.role!=='mitarbeiter') e.role='admin'; });
   if(!Array.isArray(s.bausteine)) s.bausteine = [];
   if(!Array.isArray(s.notes)) s.notes = [];
   ['customers','projects','tasks'].forEach(k=>{ if(!Array.isArray(s[k])) s[k]=[]; });
+  // Sichtbarkeit je Kunde (Liste von Mitarbeiternamen; Admins sehen immer alles)
+  s.customers.forEach(c=>{ if(!Array.isArray(c.visibleTo)) c.visibleTo = []; });
   return s;
 }
 let S = load();
@@ -947,6 +966,20 @@ function customer(id){ return S.customers.find(c=>c.id===id); }
 function project(id){ return S.projects.find(p=>p.id===id); }
 function task(id){ return S.tasks.find(t=>t.id===id); }
 function activeTasks(){ return S.tasks.filter(t=>!t.archived); }
+
+/* ---------- Rollen & Sichtbarkeit ---------- */
+function empByName(name){ return S.settings.employees.find(e=>e.name===name); }
+function empRole(name){ const e = empByName(name); return (e && e.role) || 'admin'; } // unbekannt/legacy => Admin
+function isAdmin(){ return empRole(curUser())==='admin'; }
+function staffEmployees(){ return S.settings.employees.filter(e=>e.role==='mitarbeiter'); }
+function adminEmployees(){ return S.settings.employees.filter(e=>empRole(e.name)==='admin'); }
+function canSeeCustomer(id){
+  if(isAdmin()) return true;
+  const c = customer(id);
+  return !!(c && Array.isArray(c.visibleTo) && c.visibleTo.includes(curUser()));
+}
+function visibleCustomers(){ return isAdmin() ? S.customers : S.customers.filter(c=>canSeeCustomer(c.id)); }
+function visibleTasks(){ return isAdmin() ? activeTasks() : activeTasks().filter(t=>t.customerId && canSeeCustomer(t.customerId)); }
 function isOverdue(t){
   if(t.status==='erledigt') return false;
   const dl = t.deadlineIntern || t.deadlineKunde;
@@ -1041,8 +1074,8 @@ function toggleMini(){
 }
 if(localStorage.getItem('pv3d_sbmini')==='1') document.body.classList.add('sb-mini');
 function renderNav(){
-  const open = activeTasks().filter(t=>t.status!=='erledigt').length;
-  const over = activeTasks().filter(isOverdue).length;
+  const open = visibleTasks().filter(t=>t.status!=='erledigt').length;
+  const over = visibleTasks().filter(isOverdue).length;
   const items = [
     {id:'dashboard', label:'Dashboard', icon:I.dash},
     {id:'tasks', label:'Aufgaben', icon:I.board, count:open||''},
@@ -1151,7 +1184,7 @@ function onSearch(v){
 
 /* ---------- Task-Filterung ---------- */
 function filteredTasks(scope){ // scope: {customerId, projectId} optional
-  let list = activeTasks();
+  let list = visibleTasks();
   if(scope && scope.customerId) list = list.filter(t=>t.customerId===scope.customerId);
   if(scope && scope.projectId) list = list.filter(t=>t.projectId===scope.projectId);
   const f = UI.filters;
@@ -1173,7 +1206,7 @@ function filteredTasks(scope){ // scope: {customerId, projectId} optional
 }
 function allLabels(){
   const s = new Set();
-  activeTasks().forEach(t=>(t.labels||[]).forEach(l=>s.add(l)));
+  visibleTasks().forEach(t=>(t.labels||[]).forEach(l=>s.add(l)));
   return [...s].sort();
 }
 </script>
@@ -1182,13 +1215,15 @@ function allLabels(){
 
 /* ---------- Dashboard ---------- */
 function vDashboard(){
-  const ts = activeTasks();
+  const ts = visibleTasks();
+  const admin = isAdmin();
   const open = ts.filter(t=>t.status==='offen').length;
   const prog = ts.filter(t=>t.status==='bearbeitung').length;
   const over = ts.filter(isOverdue).length;
   const week = ts.filter(t=>{ const d=daysDiff(nextDeadline(t)); return t.status!=='erledigt' && d!==null && d>=0 && d<=7; }).length;
   const wv = ts.filter(t=> t.status!=='erledigt' && t.wiedervorlage && daysDiff(t.wiedervorlage)<=0);
-  const cust = S.customers.filter(c=>!c.archived);
+  const cust = visibleCustomers().filter(c=>!c.archived);
+  const pins = S.notes.filter(n=>n.pinned).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
 
   const upcoming = ts.filter(t=>t.status!=='erledigt' && nextDeadline(t))
     .sort((a,b)=> nextDeadline(a) < nextDeadline(b) ? -1:1).slice(0,7);
@@ -1197,11 +1232,11 @@ function vDashboard(){
   <div class="view-head">
     <div>
       <div class="view-title">Dashboard</div>
-      <div style="color:var(--grey);font-size:13px">${new Date().toLocaleDateString('de-DE',{weekday:'long', day:'numeric', month:'long', year:'numeric'})} · Willkommen zurück, ${esc(curUser())}!</div>
+      <div style="color:var(--grey);font-size:13px">${new Date().toLocaleDateString('de-DE',{weekday:'long', day:'numeric', month:'long', year:'numeric'})} · Willkommen zurück, ${esc(curUser())}!${admin?'':' <span style="color:var(--orange);font-weight:600">· eingeschränkte Ansicht</span>'}</div>
     </div>
     <span class="spacer"></span>
-    <button class="btn" onclick="openBausteinModal()">${I.puzzle} Bausteine</button>
-    <button class="btn" onclick="openPdfImport()">${I.pdf} Angebot importieren</button>
+    ${admin?`<button class="btn" onclick="openBausteinModal()">${I.puzzle} Bausteine</button>
+    <button class="btn" onclick="openPdfImport()">${I.pdf} Angebot importieren</button>`:''}
   </div>
 
   <div class="stats">
@@ -1210,6 +1245,13 @@ function vDashboard(){
     <div class="stat s-red" onclick="go('tasks')"><b>${over}</b><span>Überfällig</span></div>
     <div class="stat s-green" onclick="go('kalender')"><b>${week}</b><span>Fällig in 7 Tagen</span></div>
   </div>
+
+  ${pins.length?`
+  <div class="dash-notes-head">
+    <h2 style="font-size:16px;margin:0">${I.pin} Angepinnte Notizen</h2>
+    <button class="btn btn-sm btn-ghost" onclick="go('notizen')">Alle Notizen →</button>
+  </div>
+  <div class="notes-grid" style="margin-bottom:42px">${pins.map(noteCard).join('')}</div>`:''}
 
   ${wv.length?`
   <div class="card-panel" style="max-width:none;border-left:4px solid var(--blue)">
@@ -1220,10 +1262,11 @@ function vDashboard(){
       <span class="badge ${daysDiff(t.wiedervorlage)<0?'b-overdue':'b-today'}">${fmtDate(t.wiedervorlage)}</span></div>`).join('')}
   </div>`:''}
 
-  <h2 style="font-size:16px;margin:6px 0 12px">Aktuelle Kunden</h2>
+  <h2 style="font-size:16px;margin:6px 0 12px">${admin?'Aktuelle Kunden':'Meine Kunden'}</h2>
   <div class="grid-cards" style="margin-bottom:42px">
     ${cust.map(cCard).join('')}
-    <button class="ccard-new" onclick="openCustomerModal()">${I.plus} Neuer Kunde</button>
+    ${cust.length?'':(admin?'':`<div class="empty" style="grid-column:1/-1"><h3>Noch keine Kunden freigegeben</h3>Sobald dir ein Admin Kunden zuweist, erscheinen sie hier.</div>`)}
+    ${admin?`<button class="ccard-new" onclick="openCustomerModal()">${I.plus} Neuer Kunde</button>`:''}
   </div>
 
   <h2 style="font-size:16px;margin:6px 0 12px">Nächste Fristen</h2>
@@ -1259,18 +1302,20 @@ function cCard(c){
 
 /* ---------- Kundenübersicht ---------- */
 function vKunden(){
-  const cust = S.customers.filter(c=>!c.archived);
+  const admin = isAdmin();
+  const cust = visibleCustomers().filter(c=>!c.archived);
   return `
   <div class="view-head">
-    <div class="view-title">Kunden</div>
+    <div class="view-title">${admin?'Kunden':'Meine Kunden'}</div>
     <span class="spacer"></span>
-    <button class="btn btn-primary" onclick="openCustomerModal()">${I.plus} Neuer Kunde</button>
+    ${admin?`<button class="btn btn-primary" onclick="openCustomerModal()">${I.plus} Neuer Kunde</button>`:''}
   </div>
   <div class="grid-cards" style="margin-bottom:34px">
     ${cust.map(cCard).join('')}
-    <button class="ccard-new" onclick="openCustomerModal()">${I.plus} Neuer Kunde</button>
+    ${admin?`<button class="ccard-new" onclick="openCustomerModal()">${I.plus} Neuer Kunde</button>`
+      :(cust.length?'':`<div class="empty" style="grid-column:1/-1"><h3>Noch keine Kunden freigegeben</h3>Sobald dir ein Admin Kunden zuweist, erscheinen sie hier.</div>`)}
   </div>
-  ${S.customers.some(c=>c.archived)?`<div class="group-title" style="margin-top:26px">Archivierte Kunden</div>
+  ${admin && S.customers.some(c=>c.archived)?`<div class="group-title" style="margin-top:26px">Archivierte Kunden</div>
   <div class="grid-cards">${S.customers.filter(c=>c.archived).map(c=>`
     <div class="ccard" style="opacity:.65;border-top-color:${c.color||'var(--light)'}">
       <button class="kebab" onclick="customerMenu(event,'${c.id}')">${I.dots}</button>
@@ -1283,6 +1328,7 @@ function vKunden(){
 function vKunde(){
   const c = customer(UI.customerId);
   if(!c) return vKunden();
+  if(!canSeeCustomer(c.id)) return `<div class="empty" style="padding-top:12vh"><div class="big">🔒</div><h3>Kein Zugriff</h3>Dieser Kunde ist für dich nicht freigegeben.<div style="margin-top:14px"><button class="btn" onclick="go('dashboard')">Zum Dashboard</button></div></div>`;
   const projs = S.projects.filter(p=>p.customerId===c.id && !p.archived);
   return `
   <div class="view-head">
@@ -1310,14 +1356,20 @@ function vKunde(){
 }
 
 function kundeMenu(ev, id){
-  openMenu(ev, [
-    {label:'Kunde bearbeiten', icon:I.edit, fn:()=>openCustomerModal(id)},
+  const items = [
     {label:'Neues Projekt', icon:I.folder, fn:()=>openProjectModal(id)},
-    {label:'Bausteine hinzufügen', icon:I.puzzle, fn:()=>openBausteinModal(id)},
-    {label:'Angebots-PDF importieren', icon:I.pdf, fn:()=>openPdfImport(id)},
-    'hr',
-    {label:'Kunde archivieren', icon:I.archive, fn:()=>{ const c=customer(id); c.archived=true; save(); go('kunden'); toast('Kunde archiviert.'); }}
-  ]);
+    {label:'Bausteine hinzufügen', icon:I.puzzle, fn:()=>openBausteinModal(id)}
+  ];
+  if(isAdmin()){
+    items.unshift({label:'Kunde bearbeiten', icon:I.edit, fn:()=>openCustomerModal(id)});
+    items.push(
+      {label:'Angebots-PDF importieren', icon:I.pdf, fn:()=>openPdfImport(id)},
+      {label:'Sichtbarkeit für Mitarbeiter', icon:I.users, fn:()=>openVisibilityModal(id)},
+      'hr',
+      {label:'Kunde archivieren', icon:I.archive, fn:()=>{ const c=customer(id); c.archived=true; save(); go('kunden'); toast('Kunde archiviert.'); }}
+    );
+  }
+  openMenu(ev, items);
 }
 
 /* ---------- Aufgaben (global) ---------- */
@@ -1326,7 +1378,7 @@ function vTasks(){
   <div class="view-head">
     <div class="view-title">Aufgaben</div>
     <span class="spacer"></span>
-    <button class="btn" onclick="openBausteinModal()">${I.puzzle} Bausteine</button>
+    ${isAdmin()?`<button class="btn" onclick="openBausteinModal()">${I.puzzle} Bausteine</button>`:''}
     <button class="btn btn-primary" onclick="openTaskModal()">${I.plus} Neue Aufgabe</button>
   </div>
   ${filterBar(true)}
@@ -1357,7 +1409,7 @@ function filterBar(withKunde){
   <div class="filterbar">
     ${withKunde?`<select onchange="UI.filters.kunde=this.value;render()">
       <option value="">Alle Kunden</option>
-      ${S.customers.filter(c=>!c.archived).map(c=>`<option value="${c.id}" ${f.kunde===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}
+      ${visibleCustomers().filter(c=>!c.archived).map(c=>`<option value="${c.id}" ${f.kunde===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}
     </select>`:''}
     <select onchange="UI.filters.mitarbeiter=this.value;render()">
       <option value="">Alle Mitarbeiter</option>
@@ -1495,7 +1547,7 @@ function statusBadge(st){
 
 /* ---------- Archiv ---------- */
 function vArchiv(){
-  const list = S.tasks.filter(t=>t.archived);
+  const list = S.tasks.filter(t=>t.archived && (isAdmin() || (t.customerId && canSeeCustomer(t.customerId))));
   return `
   <div class="view-head"><div class="view-title">Archiv</div>
   <div class="view-sub">Archivierte Aufgaben – wiederherstellen oder endgültig löschen.</div></div>
@@ -1681,8 +1733,8 @@ function vSettings(){
   <div class="view-head"><div class="view-title">Einstellungen</div></div>
 
   <div class="card-panel">
-    <h2>Mitarbeiter</h2>
-    <div class="hint">Diese Namen stehen bei „Verantwortlich“ und im Änderungsverlauf zur Auswahl. Die Farbe erscheint am Avatar (oben rechts und auf den Karten).</div>
+    <h2>Mitarbeiter & Rollen</h2>
+    <div class="hint"><b>Admin:</b> sieht und verwaltet alles. <b>Mitarbeiter:</b> sieht nur Kunden, die ihm ausdrücklich freigegeben wurden (über das Drei-Punkte-Menü beim jeweiligen Kunden). Neue Mitarbeiter starten als „Mitarbeiter“ und sehen zunächst keine Kunden. Die Farbe erscheint am Avatar (oben rechts und auf den Karten).</div>
     ${S.settings.employees.map((e,i)=> empEditIx===i ? `
       <div class="emp-row">
         <span class="avatar" style="width:28px;height:28px;font-size:11px;background:${e.color}">${initials(e.name)}</span>
@@ -1693,7 +1745,11 @@ function vSettings(){
       </div>` : `
       <div class="emp-row">
         <span class="avatar" style="width:28px;height:28px;font-size:11px;background:${e.color}">${initials(e.name)}</span>
-        <span class="empname">${esc(e.name)}</span>
+        <span class="empname">${esc(e.name)} ${empRole(e.name)==='admin'?'<span class="role-tag role-admin">Admin</span>':'<span class="role-tag role-staff">Mitarbeiter</span>'}</span>
+        <select class="emp-role" title="Rolle" onchange="setEmpRole(${i}, this.value)">
+          <option value="admin" ${empRole(e.name)==='admin'?'selected':''}>Admin</option>
+          <option value="mitarbeiter" ${empRole(e.name)==='mitarbeiter'?'selected':''}>Mitarbeiter</option>
+        </select>
         <button class="btn btn-sm" onclick="empEditIx=${i};render()">${I.edit}</button>
         ${S.settings.employees.length>1?`<button class="btn btn-sm btn-danger" onclick="removeEmployee(${i})">${I.trash}</button>`:''}
       </div>`).join('')}
@@ -1736,8 +1792,19 @@ function addEmployee(){
   const v = byId('newEmp').value.trim();
   if(!v) return;
   if(empNames().includes(v)){ toast('Mitarbeiter existiert bereits.', true); return; }
-  S.settings.employees.push({name:v, color:CUST_COLORS[S.settings.employees.length % CUST_COLORS.length]});
+  S.settings.employees.push({name:v, color:CUST_COLORS[S.settings.employees.length % CUST_COLORS.length], role:'mitarbeiter'});
   save(); render();
+  toast('Mitarbeiter angelegt (Rolle: Mitarbeiter, sieht zunächst keine Kunden).');
+}
+function setEmpRole(i, role){
+  const e = S.settings.employees[i];
+  if(!e) return;
+  if(e.role==='admin' && role==='mitarbeiter' && adminEmployees().length<=1){
+    toast('Mindestens ein Admin muss bestehen bleiben.', true); render(); return;
+  }
+  e.role = role;
+  save(); render();
+  toast(`Rolle von „${e.name}“: ${role==='admin'?'Admin':'Mitarbeiter'}.`);
 }
 function saveEmployee(i){
   const e = S.settings.employees[i];
@@ -1751,6 +1818,7 @@ function saveEmployee(i){
     e.name = newName;
     // Umbenennen überall nachziehen
     S.tasks.forEach(t=>{ if(t.assignee===oldName) t.assignee=newName; });
+    S.customers.forEach(c=>{ if(Array.isArray(c.visibleTo)){ const ix=c.visibleTo.indexOf(oldName); if(ix>=0) c.visibleTo[ix]=newName; } });
     if(S.settings.currentUser===oldName) S.settings.currentUser=newName;
     if(UI.filters.mitarbeiter===oldName) UI.filters.mitarbeiter=newName;
   }
@@ -1759,9 +1827,13 @@ function saveEmployee(i){
   toast('Mitarbeiter gespeichert.');
 }
 function removeEmployee(i){
-  const name = S.settings.employees[i].name;
+  const emp = S.settings.employees[i];
+  const name = emp.name;
+  if(empRole(name)==='admin' && adminEmployees().length<=1){ toast('Der letzte Admin kann nicht entfernt werden.', true); return; }
   confirmDlg('Mitarbeiter entfernen?', `„${name}“ aus der Liste entfernen? Zugewiesene Aufgaben bleiben erhalten.`, 'Entfernen', ()=>{
     S.settings.employees.splice(i,1);
+    // Sichtbarkeits-Freigaben dieses Namens entfernen
+    S.customers.forEach(c=>{ if(Array.isArray(c.visibleTo)) c.visibleTo = c.visibleTo.filter(n=>n!==name); });
     if(S.settings.currentUser===name) S.settings.currentUser = empNames()[0]||'';
     save(); render();
   });
@@ -1810,7 +1882,8 @@ function openCustomerModal(id){
     }else{
       S.customers.push({id:uid(), name, company:byId('cu_company').value.trim(), contact:byId('cu_contact').value.trim(),
         email:byId('cu_email').value.trim(), phone:byId('cu_phone').value.trim(), notes:byId('cu_notes').value.trim(),
-        color:selColor, archived:false, createdAt:Date.now()});
+        color:selColor, archived:false, createdAt:Date.now(),
+        visibleTo: isAdmin() ? [] : [curUser()]});   // Ersteller (Mitarbeiter) sieht seinen neuen Kunden
       toast('Kunde angelegt.');
     }
     save(); closeModal(); render();
@@ -1820,25 +1893,66 @@ function openCustomerModal(id){
 
 function customerMenu(ev, id){
   const c = customer(id);
-  openMenu(ev, [
-    {label:'Öffnen', icon:I.eye, fn:()=>go('kunde', id)},
-    {label:'Bearbeiten', icon:I.edit, fn:()=>openCustomerModal(id)},
-    {label:'Projekt hinzufügen', icon:I.folder, fn:()=>openProjectModal(id)},
-    'hr',
-    {label:c.archived?'Wiederherstellen':'Archivieren', icon:c.archived?I.restore:I.archive, fn:()=>{
-      c.archived = !c.archived; save(); render(); toast(c.archived?'Kunde archiviert.':'Kunde wiederhergestellt.');
-    }},
-    {label:'Löschen', icon:I.trash, danger:true, fn:()=>{
-      const n = activeTasks().filter(t=>t.customerId===id).length;
-      confirmDlg('Kunde löschen?', `„${c.name}“ und ${n} zugehörige Aufgabe(n) endgültig löschen?`, 'Endgültig löschen', ()=>{
-        S.tasks = S.tasks.filter(t=>t.customerId!==id);
-        S.projects = S.projects.filter(p=>p.customerId!==id);
-        S.customers = S.customers.filter(x=>x.id!==id);
-        if(UI.view==='kunde' && UI.customerId===id) UI.view='kunden';
-        save(); render(); toast('Kunde gelöscht.');
-      });
-    }}
-  ]);
+  const items = [{label:'Öffnen', icon:I.eye, fn:()=>go('kunde', id)}];
+  if(isAdmin()){
+    const n = staffEmployees().filter(e=>(c.visibleTo||[]).includes(e.name)).length;
+    items.push(
+      {label:'Bearbeiten', icon:I.edit, fn:()=>openCustomerModal(id)},
+      {label:'Projekt hinzufügen', icon:I.folder, fn:()=>openProjectModal(id)},
+      {label:`Sichtbarkeit für Mitarbeiter${n?` (${n})`:''}`, icon:I.users, fn:()=>openVisibilityModal(id)},
+      'hr',
+      {label:c.archived?'Wiederherstellen':'Archivieren', icon:c.archived?I.restore:I.archive, fn:()=>{
+        c.archived = !c.archived; save(); render(); toast(c.archived?'Kunde archiviert.':'Kunde wiederhergestellt.');
+      }},
+      {label:'Löschen', icon:I.trash, danger:true, fn:()=>{
+        const cnt = activeTasks().filter(t=>t.customerId===id).length;
+        confirmDlg('Kunde löschen?', `„${c.name}“ und ${cnt} zugehörige Aufgabe(n) endgültig löschen?`, 'Endgültig löschen', ()=>{
+          S.tasks = S.tasks.filter(t=>t.customerId!==id);
+          S.projects = S.projects.filter(p=>p.customerId!==id);
+          S.customers = S.customers.filter(x=>x.id!==id);
+          if(UI.view==='kunde' && UI.customerId===id) UI.view='kunden';
+          save(); render(); toast('Kunde gelöscht.');
+        });
+      }}
+    );
+  }
+  openMenu(ev, items);
+}
+
+function openVisibilityModal(id){
+  const c = customer(id);
+  if(!c) return;
+  const staff = staffEmployees();
+  const cur = new Set(c.visibleTo||[]);
+  openModal(`
+  <div class="modal small">
+    <div class="modal-head"><h2>Sichtbarkeit · ${esc(c.name)}</h2><button class="xbtn" onclick="closeModal()">${I.x}</button></div>
+    <div class="modal-body">
+      <div class="hint">Wähle, welche Mitarbeiter diesen Kunden und seine Aufgaben sehen dürfen. Admins sehen immer alles.</div>
+      ${staff.length ? `<div class="vis-list">${staff.map(e=>`
+        <label class="vis-row">
+          <span class="avatar" style="width:30px;height:30px;font-size:11px;background:${e.color}">${initials(e.name)}</span>
+          <span class="vis-name">${esc(e.name)}</span>
+          <input type="checkbox" class="vis-cb" data-n="${esc(e.name)}" ${cur.has(e.name)?'checked':''}>
+        </label>`).join('')}</div>` :
+        `<div class="empty" style="padding:22px 0"><h3>Keine Mitarbeiter</h3>Lege unter <b>Einstellungen → Mitarbeiter & Rollen</b> Personen mit der Rolle „Mitarbeiter“ an.</div>`}
+    </div>
+    <div class="modal-foot">
+      ${staff.length?`<button class="btn btn-sm btn-ghost" id="vis_all">Alle</button><button class="btn btn-sm btn-ghost" id="vis_none">Keine</button>`:''}
+      <span class="spacer"></span>
+      <button class="btn" onclick="closeModal()">Abbrechen</button>
+      ${staff.length?`<button class="btn btn-primary" id="vis_save">Speichern</button>`:''}
+    </div>
+  </div>`);
+  if(staff.length){
+    byId('vis_all').onclick = ()=> document.querySelectorAll('.vis-cb').forEach(cb=>cb.checked=true);
+    byId('vis_none').onclick = ()=> document.querySelectorAll('.vis-cb').forEach(cb=>cb.checked=false);
+    byId('vis_save').onclick = ()=>{
+      c.visibleTo = [...document.querySelectorAll('.vis-cb')].filter(cb=>cb.checked).map(cb=>cb.dataset.n);
+      save(); closeModal(); render();
+      toast(`Sichtbarkeit gespeichert (${c.visibleTo.length} Mitarbeiter).`);
+    };
+  }
 }
 
 function openProjectModal(customerId, projectId){
@@ -1996,6 +2110,10 @@ let mDetailsOpen = false;  // nur "Details" ist klappbar
 function openTaskModal(id, preset){
   closeMenu();
   const existing = id ? task(id) : null;
+  if(!existing && !isAdmin() && !visibleCustomers().filter(c=>!c.archived).length){
+    toast('Dir ist noch kein Kunde freigegeben – bitte an einen Admin wenden.', true);
+    return;
+  }
   mIsNew = !existing;
   M = existing ? JSON.parse(JSON.stringify(existing)) : newTaskObj(preset);
   if(preset && preset._lock) M._lock = true;
@@ -2049,7 +2167,7 @@ function taskModalInner(){
           <div class="fld"><label>Kunde</label>
             <select onchange="M.customerId=this.value;M.projectId='';renderTaskModal(true)">
               <option value="">– Kein Kunde –</option>
-              ${S.customers.filter(c=>!c.archived||c.id===t.customerId).map(c=>`<option value="${c.id}" ${t.customerId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}
+              ${visibleCustomers().filter(c=>!c.archived||c.id===t.customerId).map(c=>`<option value="${c.id}" ${t.customerId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}
             </select></div>
           <div class="fld"><label>Projekt</label>
             <select onchange="M.projectId=this.value" ${!t.customerId?'disabled':''}>
@@ -2362,7 +2480,7 @@ function vKalender(){
 
   // Events sammeln
   const evByDate = {};
-  activeTasks().forEach(t=>{
+  visibleTasks().forEach(t=>{
     const add=(date, kind)=>{ if(!date) return; (evByDate[date]=evByDate[date]||[]).push({t, kind}); };
     add(t.deadlineIntern,'intern');
     add(t.deadlineKunde,'kunde');
@@ -2423,7 +2541,7 @@ function calEv(ev){
 }
 function dayModal(date){
   const evs = [];
-  activeTasks().forEach(t=>{
+  visibleTasks().forEach(t=>{
     if(t.deadlineIntern===date) evs.push({t,kind:'intern'});
     if(t.deadlineKunde===date) evs.push({t,kind:'kunde'});
     if(t.wiedervorlage===date) evs.push({t,kind:'wv'});
@@ -2443,7 +2561,7 @@ function dayModal(date){
 /* =================== BENACHRICHTIGUNGEN =================== */
 function computeNotifs(){
   const out = [];
-  activeTasks().forEach(t=>{
+  visibleTasks().forEach(t=>{
     if(t.status==='erledigt') return;
     [['deadlineIntern','Interne Deadline'],['deadlineKunde','Kunden-Deadline']].forEach(([k,lbl])=>{
       const d = t[k]; if(!d) return;
@@ -2508,7 +2626,7 @@ function openBausteinModal(customerId){
         <div class="fld"><label>Kunde</label>
           <select id="bs_cust">
             <option value="">– Kunde wählen –</option>
-            ${S.customers.filter(c=>!c.archived).map(c=>`<option value="${c.id}" ${customerId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}
+            ${visibleCustomers().filter(c=>!c.archived).map(c=>`<option value="${c.id}" ${customerId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}
           </select></div>
         <div class="fld"><label>Interne Deadline (optional)</label><input type="date" id="bs_deadline"></div>
       </div>
@@ -2746,7 +2864,7 @@ function showPdfPositions(result, customerId, fileName){
         <div class="fld"><label>Aufgaben anlegen für Kunde</label>
           <select id="pi_cust">
             <option value="__new__">＋ Neuen Kunden anlegen${firma?` („${esc(firma)}“)`:''}</option>
-            ${S.customers.filter(c=>!c.archived).map(c=>`<option value="${c.id}" ${customerId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}
+            ${visibleCustomers().filter(c=>!c.archived).map(c=>`<option value="${c.id}" ${customerId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}
           </select></div>
         <div class="fld"><label>Neuer Kundenname</label>
           <input id="pi_newname" value="${esc(firma || (angebotsNr?'Kunde '+angebotsNr:''))}" placeholder="Kundenname"></div>
